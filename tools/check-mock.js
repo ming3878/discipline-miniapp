@@ -155,10 +155,37 @@ eq(
 
 // ---------- 02 破戒记录页 ----------
 console.log('--- 02 破戒记录页（' + a.name + '）---');
-const d02 = screen('02', '02 · 破戒记录页', '03 · 戒断目标管理页');
+const d02 = screen('02', '02 · 破戒记录页', '02b · 破戒结果卡（保存后）');
 ok('目标提示（起始日/周期）', d02.indexOf(`始于 ${a.startDate} · 每周不超过 ${a.limit} 次`) > -1);
 ok('日期默认今天', d02.indexOf(`${T} · 今天`) > -1);
 ok('最早可选 = 起始日', d02.indexOf(`最早可选 ${a.startDate.slice(5)}（戒断起点）`) > -1);
+
+// ---------- 02b 破戒结果卡 ----------
+console.log('--- 02b 破戒结果卡（' + a.name + '）---');
+const d02b = screen('02b', '02b · 破戒结果卡（保存后）', '03 · 戒断目标管理页');
+const rc = mock.resultCard;
+const rch = habits.find((h) => h._id === rc.habitId);
+const rcAfter = records.concat([{ habitId: rc.habitId, date: rc.date, count: rc.count }]);
+const rcBeforeClean = S.currentCleanDays(rch, records, T);
+const rcAfterClean = S.currentCleanDays(rch, rcAfter, T);
+const rcUsed = S.periodCount(rch, rcAfter, T);
+const rcOver = S.isOverLimit(rch, rcAfter, T);
+const periodName = { day: '今日', week: '本周', month: '本月' }[rch.periodType] || '本周期';
+const rcCleanText = rcAfterClean === 0
+  ? `连续 ${rcBeforeClean} 天 → 0 天，从头再计`
+  : `补记后，连续 ${rcBeforeClean} 天 → ${rcAfterClean} 天`;
+const rcQuotaText = rcOver
+  ? `${periodName} ${rcUsed}/${rch.limit} 次 · 已超 ${rcUsed - rch.limit} 次`
+  : `${periodName} ${rcUsed}/${rch.limit} 次 · 还剩 ${rch.limit - rcUsed} 次`;
+ok('结果卡目标图标', d02b.indexOf(`<div class="result-icon">${rch.icon}</div>`) > -1);
+ok('结果卡标题', d02b.indexOf(`<div class="result-title">已记下 ${rc.count} 次</div>`) > -1);
+ok('结果卡目标名', d02b.indexOf(`<div class="result-name">${rch.name}</div>`) > -1);
+ok('结果卡连续天数', d02b.indexOf(`<div class="result-clean">${rcCleanText}</div>`) > -1, rcCleanText);
+ok('结果卡额度', d02b.indexOf(`class="result-quota${rcOver ? ' is-over' : ''}">${rcQuotaText}</div>`) > -1, rcQuotaText);
+ok('结果卡结语', d02b.indexOf(`<div class="result-tip">${rcOver ? '这周期已过线，下个周期重新来。' : '记下来，翻篇。'}</div>`) > -1);
+ok('结果卡按钮', d02b.indexOf('>知道了</div>') > -1);
+const recWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxml'), 'utf8');
+ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1 && recWxml.indexOf('已记下') > -1 && recWxml.indexOf('知道了') > -1);
 
 // ---------- 03 戒断目标管理页 ----------
 console.log('--- 03 戒断目标管理页 ---');
@@ -175,8 +202,8 @@ const protoCopyEnd = html.indexOf('<div class="footnote"');
 const protoCopy = protoCopyStart >= 0 && protoCopyEnd > protoCopyStart
   ? html.slice(protoCopyStart, protoCopyEnd)
   : '';
-ok('原型六屏文案无 C1~C5 编号', !/C[1-5]/.test(protoCopy));
-ok('原型六屏文案无「上限次数 X」', protoCopy.indexOf('上限次数 X') === -1);
+ok('原型界面文案无 C1~C5 编号', !/C[1-5]/.test(protoCopy));
+ok('原型界面文案无「上限次数 X」', protoCopy.indexOf('上限次数 X') === -1);
 const wxmlCopy = ['habits', 'record']
   .map((n) => fs.readFileSync(path.join(root, `miniprogram/pages/${n}/${n}.wxml`), 'utf8'))
   .join('\n')

@@ -1,6 +1,12 @@
 {
   "_comment": "原型假数据的唯一来源。改这里之后必须跑 node tools/check-mock.js，按它算出的数值更新 界面设计原型.html；两边对不上会报错。",
   "today": "2026-11-26",
+  "resultCard": {
+    "habitId": "a",
+    "date": "2026-11-26",
+    "count": 1,
+    "note": "02b 屏演示：对戒烟目标在今天保存 1 次破戒后的结果卡"
+  },
   "habits": [
     {
       "id": "a",

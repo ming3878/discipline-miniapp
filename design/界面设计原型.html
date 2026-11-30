@@ -131,6 +131,18 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .stepper .n{font-size:var(--t-h);font-weight:700;color:var(--ink)}
 .note-area{min-height:76px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 14px;font-size:var(--t-body);color:var(--sub)}
 .save{width:100%;padding:14px;border-radius:12px;font-size:var(--t-body);font-weight:600;color:#fff;background:var(--pine);text-align:center;margin-top:4px}
+/* 结果卡：保存成功覆盖整屏。px = 真机 rpx × 318/750，与 record.wxss 一一对应 */
+.result-mask{position:absolute;inset:0;background:rgba(31,42,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.result-card{width:100%;max-width:263px;background:var(--surface);border-radius:var(--r);padding:24px 19px 19px;text-align:center}
+.result-icon{font-size:37px;line-height:1}
+.result-title{font-size:var(--t-h2);font-weight:700;color:var(--ink);margin-top:10px}
+.result-name{font-size:var(--t-sub);color:var(--sub);margin-top:3px}
+.result-clean{font-size:var(--t-body);color:var(--clay-ink);font-weight:600;margin-top:17px;line-height:1.5}
+.result-quota{font-size:var(--t-body);color:var(--sage-ink);font-weight:600;margin-top:7px}
+.result-quota.is-over{color:var(--clay-ink)}
+.result-tip{font-size:var(--t-sub);color:var(--sub);margin-top:12px;line-height:1.6}
+.result-btn{margin-top:19px;padding:13px;background:var(--pine);color:#fff;border-radius:var(--rs);font-size:var(--t-body);font-weight:600}
+.result-btn:active{opacity:.62}
 
 /* ---------- 主题管理 ---------- */
 .mgmt-item{display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-bottom:10px}
@@ -345,6 +357,41 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
             </div>
 
             <div class="save">保存记录</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ========== 2b 破戒结果卡 ========== -->
+    <div class="screen-block">
+      <div class="screen-label">02b · 破戒结果卡（保存后）</div>
+      <div class="screen-desc">保存成功即弹卡：用本次保存后的真实数据反馈代价</div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
+        <div class="navbar"><span class="nav-back">‹</span><span class="title">记录破戒</span></div>
+        <div class="body">
+          <div class="target-strip"><div class="emoji">🚭</div><div><div class="t">戒烟</div><div class="hint">始于 2026-06-01 · 每周不超过 3 次</div></div></div>
+          <div class="card form-card">
+            <div class="field">
+              <label>破戒日期</label>
+              <div class="input"><span class="num">2026-11-26 · 今天</span><span style="color:var(--pine);font-size:var(--t-sub)">更改 ›</span></div>
+            </div>
+            <div class="field">
+              <label>本次破戒次数 <span class="req">*</span></label>
+              <div class="stepper"><button>−</button><span class="n num">1</span><button>+</button></div>
+            </div>
+            <div class="save">保存记录</div>
+          </div>
+        </div>
+        <div class="result-mask">
+          <div class="result-card">
+            <div class="result-icon">🚭</div>
+            <div class="result-title">已记下 1 次</div>
+            <div class="result-name">戒烟</div>
+            <div class="result-clean">连续 42 天 → 0 天，从头再计</div>
+            <div class="result-quota">本周 1/3 次 · 还剩 2 次</div>
+            <div class="result-tip">记下来，翻篇。</div>
+            <div class="result-btn">知道了</div>
           </div>
         </div>
       </div></div>
