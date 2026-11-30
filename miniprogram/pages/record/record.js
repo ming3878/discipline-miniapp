@@ -1,6 +1,7 @@
 // 破戒记录页（FR-02）
 const DB = require('../../utils/db.js');
 const D = require('../../utils/date.js');
+const S = require('../../utils/stats.js');
 
 const MAX_COUNT = DB.MAX_COUNT; // 99，与写入层同一口径
 
@@ -18,7 +19,8 @@ Page({
     canMinus: false,
     canPlus: true,
     note: '',
-    saving: false
+    saving: false,
+    result: null   // 结果卡：保存成功后展示本次记录带来的真实数据变化
   },
 
   async onLoad(options) {
@@ -105,15 +107,54 @@ Page({
     }
     this.setData({ saving: true });
     try {
+      const habit = this.data.habit;
+      const today = this.data.maxDate;
+      // 保存前快照：用于算「已戒天数」的减少量（补记历史日期时可能不减，不能说谎）
+      const beforeRecords = await DB.getCheckinsByHabit(habitId);
+      const beforeClean = S.currentCleanDays(habit, beforeRecords, today);
+
       await DB.addCheckin({ habitId, date, count, note: note.trim() });
-      wx.showToast({ title: '已记录', icon: 'success' });
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 600);
+
+      // 保存后重算：addCheckin 已让缓存失效，这里拿到的是真实最新数据
+      const afterRecords = await DB.getCheckinsByHabit(habitId);
+      const afterClean = S.currentCleanDays(habit, afterRecords, today);
+      const used = S.periodCount(habit, afterRecords, today);
+      const limit = Number(habit.limit);
+      const over = S.isOverLimit(habit, afterRecords, today);
+      const periodNames = { day: '今日', week: '本周', month: '本月' };
+      const periodName = periodNames[habit.periodType] || '本周期';
+
+      let cleanText = '';
+      if (afterClean < beforeClean) {
+        // 补记历史日期只会缩短连续天数，不会归零；「从头再计」仅在真的归零时才成立
+        cleanText = afterClean === 0
+          ? `连续 ${beforeClean} 天 → 0 天，从头再计`
+          : `补记后，连续 ${beforeClean} 天 → ${afterClean} 天`;
+      }
+      const quotaText = over
+        ? `${periodName} ${used}/${limit} 次 · 已超 ${used - limit} 次`
+        : `${periodName} ${used}/${limit} 次 · 还剩 ${limit - used} 次`;
+
+      this.setData({
+        saving: false,
+        result: {
+          icon: habit.icon,
+          name: habit.name,
+          count,
+          cleanText,
+          quotaText,
+          over,
+          tip: over ? '这周期已过线，下个周期重新来。' : '记下来，翻篇。'
+        }
+      });
     } catch (err) {
       console.error('[记录页] 保存失败', err);
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });
       this.setData({ saving: false });
     }
+  },
+
+  closeResult() {
+    wx.navigateBack();
   }
 });

@@ -99,3 +99,64 @@
   text-align: center;
   margin-top: 10rpx;
 }
+
+/* 结果卡：保存成功后的即时反馈层，暖纸底 + 白卡，与全局令牌一致 */
+.result-mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(31, 42, 38, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+  box-sizing: border-box;
+  z-index: 100;
+}
+.result-card {
+  width: 100%;
+  max-width: 620rpx;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 56rpx 44rpx 44rpx;
+  text-align: center;
+}
+.result-icon { font-size: 88rpx; line-height: 1; }
+.result-title {
+  font-size: var(--t-h2);
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 24rpx;
+}
+.result-name { font-size: var(--t-sub); color: var(--sub); margin-top: 8rpx; }
+.result-clean {
+  font-size: var(--t-body);
+  color: var(--clay-ink);
+  font-weight: 600;
+  margin-top: 40rpx;
+  line-height: 1.5;
+}
+.result-quota {
+  font-size: var(--t-body);
+  color: var(--sage-ink);
+  font-weight: 600;
+  margin-top: 16rpx;
+}
+.result-quota.is-over { color: var(--clay-ink); }
+.result-tip {
+  font-size: var(--t-sub);
+  color: var(--sub);
+  margin-top: 28rpx;
+  line-height: 1.6;
+}
+.result-btn {
+  margin-top: 44rpx;
+  padding: 30rpx;
+  box-sizing: border-box;
+  background: var(--pine);
+  color: #fff;
+  border-radius: var(--rs);
+  font-size: var(--t-body);
+  font-weight: 600;
+  text-align: center;
+}

@@ -47,4 +47,17 @@
 
     <view hover-class="is-pressed" class="save" bindtap="save">{{saving ? '保存中…' : '保存记录'}}</view>
   </view>
+
+  <!-- 结果卡：保存成功后展示本次记录的真实代价，覆盖整屏避免误触 -->
+  <view wx:if="{{result}}" class="result-mask">
+    <view class="result-card">
+      <view class="result-icon">{{result.icon}}</view>
+      <view class="result-title">已记下 {{result.count}} 次</view>
+      <view class="result-name">{{result.name}}</view>
+      <view wx:if="{{result.cleanText}}" class="result-clean">{{result.cleanText}}</view>
+      <view class="result-quota {{result.over ? 'is-over' : ''}}">{{result.quotaText}}</view>
+      <view class="result-tip">{{result.tip}}</view>
+      <view hover-class="is-pressed" class="result-btn" bindtap="closeResult">知道了</view>
+    </view>
+  </view>
 </view>
