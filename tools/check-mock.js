@@ -183,9 +183,9 @@ ok('结果卡目标名', d02b.indexOf(`<div class="result-name">${rch.name}</div
 ok('结果卡连续天数', d02b.indexOf(`<div class="result-clean">${rcCleanText}</div>`) > -1, rcCleanText);
 ok('结果卡额度', d02b.indexOf(`class="result-quota${rcOver ? ' is-over' : ''}">${rcQuotaText}</div>`) > -1, rcQuotaText);
 ok('结果卡无结语行', d02b.indexOf('result-tip') === -1);
-ok('结果卡按钮', d02b.indexOf('>知道了</div>') > -1);
+ok('结果卡按钮', d02b.indexOf('>行</div>') > -1);
 const recWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxml'), 'utf8');
-ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1 && recWxml.indexOf('已记下') > -1 && recWxml.indexOf('知道了') > -1);
+ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1 && recWxml.indexOf('已记下') > -1 && recWxml.indexOf('>行</view>') > -1);
 
 // ---------- 03 戒断目标管理页 ----------
 console.log('--- 03 戒断目标管理页 ---');
