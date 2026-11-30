@@ -56,7 +56,6 @@
       <view class="result-name">{{result.name}}</view>
       <view wx:if="{{result.cleanText}}" class="result-clean">{{result.cleanText}}</view>
       <view class="result-quota {{result.over ? 'is-over' : ''}}">{{result.quotaText}}</view>
-      <view class="result-tip">{{result.tip}}</view>
       <view hover-class="is-pressed" class="result-btn" bindtap="closeResult">知道了</view>
     </view>
   </view>

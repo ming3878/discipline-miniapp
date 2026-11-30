@@ -143,12 +143,6 @@
   margin-top: 16rpx;
 }
 .result-quota.is-over { color: var(--clay-ink); }
-.result-tip {
-  font-size: var(--t-sub);
-  color: var(--sub);
-  margin-top: 28rpx;
-  line-height: 1.6;
-}
 .result-btn {
   margin-top: 44rpx;
   padding: 30rpx;

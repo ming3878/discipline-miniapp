@@ -143,8 +143,7 @@ Page({
           count,
           cleanText,
           quotaText,
-          over,
-          tip: over ? '这周期已过线，下个周期重新来。' : '记下来，翻篇。'
+          over
         }
       });
     } catch (err) {
