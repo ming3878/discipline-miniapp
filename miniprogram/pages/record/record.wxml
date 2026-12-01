@@ -67,7 +67,7 @@
       </view>
       <view class="result-divider"></view>
       <view class="result-row"><text>历史最长记录</text><text class="num">{{result.longest}} 天</text></view>
-      <view class="result-row"><text>本周记录</text><text class="num {{result.over ? 'result-over' : ''}}">{{result.used}} / {{result.limit}} 次</text></view>
+      <view class="result-row"><text>{{result.usedText}}记录</text><text class="num {{result.over ? 'result-over' : ''}}">{{result.used}} / {{result.limit}} 次</text></view>
       <view hover-class="is-pressed" class="result-btn" bindtap="closeResult">行</view>
     </view>
   </view>

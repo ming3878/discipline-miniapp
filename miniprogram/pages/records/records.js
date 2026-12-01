@@ -39,8 +39,9 @@ Page({
         monthSet.map((m) => ({ key: m, label: `${Number(m.slice(0, 4))} 年 ${Number(m.slice(5))} 月` }))
       );
       // 默认选中最近一个月（index 1，index 0 是"全部"）；刷新后保留原选择
+      // 只有 1 条选项（还没有任何记录）时退回 index 0，避免 picker 越界
       let monthIndex = this.data.monthIndex || 1;
-      if (monthIndex >= months.length) monthIndex = 1;
+      if (monthIndex >= months.length) monthIndex = months.length > 1 ? 1 : 0;
       this.setData({
         habitName: habit ? habit.name : '戒断目标',
         allRecords: records,

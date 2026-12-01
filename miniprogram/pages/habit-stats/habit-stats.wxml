@@ -36,6 +36,9 @@
     </view>
   </view>
 
+  <!-- 达成次数只算已结束周期，不说明会让人以为数字漏更新 -->
+  <view class="metrics-note">达成目标只算已结束的周期，本期进行中</view>
+
   <!-- 近 7 个已结束周期趋势：柱高就是次数，不再画上限虚线；点柱子看具体时间与次数 -->
   <view class="section-label">最近 7 个周期的破戒次数</view>
   <view class="trend-card">

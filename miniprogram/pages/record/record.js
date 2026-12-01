@@ -133,6 +133,7 @@ Page({
           savedText: reset ? '本次记录已保存' : `补记 ${date.slice(5)} · 当前已坚持 ${afterClean} 天`,
           longest,
           used,
+          usedText: S.periodText(habit.periodType),
           limit,
           over
         }

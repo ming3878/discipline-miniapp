@@ -99,6 +99,17 @@ page {
   margin: 42rpx 5rpx 24rpx;
 }
 
+/* 空态图形：虚线圆。原用 ◌ 字形（90rpx + --mist）在手机上只剩一层灰雾，
+   按「字形不可靠、用几何图形」的既定结论改成 CSS 画 */
+.empty-ic {
+  width: 100rpx;
+  height: 100rpx;
+  margin: 0 auto;
+  border: 4rpx dashed var(--mist-2);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
 /* 通用状态色块（A3 / 月历共用五态）
    破戒红与今天蓝的亮度比只有 1.11，色弱下几乎同色，所以今天额外加一圈内描边做形状冗余 */
 .s-broken { background: var(--clay); }

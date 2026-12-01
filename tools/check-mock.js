@@ -56,12 +56,21 @@ console.log('数据源：' + mock.habits.length + ' 个戒断目标 / ' + mock.r
 
 // ---------- 01 首页 ----------
 console.log('--- 01 首页 ---');
-const home = screen('01', '01 · 首页', '01b · 暂停一下');
+const home = screen('01', '01 · 首页', '01e · 首页空态');
 const [, hm, hd] = T.split('-');
 ok('顶部日期与星期', home.indexOf(`${Number(hm)}月${Number(hd)}日 · 周${D.weekdayLabel(T)}`) > -1);
 ok('首页暂停入口与问候语同行靠右（原型）', home.indexOf('class="hero-row"') > -1
   && home.indexOf('class="pause-entry"') > -1 && home.indexOf('class="pe-clock"') > -1
   && home.indexOf('暂停一下') > -1);
+
+// 空态屏：文档 v1.3 说「UI 实现时一并补齐」，这里锁住原型与真机同一套文案
+const emptyScreen = screen('01e', '01e · 首页空态', '01b · 暂停一下');
+ok('首页空态：虚线圆 + 引导文案 + 创建按钮（原型）', emptyScreen.indexOf('class="empty-ic"') > -1
+  && emptyScreen.indexOf('还没有戒断目标') > -1
+  && emptyScreen.indexOf('点此创建第一个戒断目标') > -1
+  && emptyScreen.indexOf('去创建 +') > -1
+  && emptyScreen.indexOf('◌') === -1);
+
 const pauseScreen = screen('01b', '01b · 暂停一下', '01c · 暂停一下');
 ok('暂停准备态：先看时长再开始，文案不评价（原型）', pauseScreen.indexOf('先暂停一下') > -1
   && pauseScreen.indexOf('不用急着做决定，给自己一点时间。') > -1
@@ -241,7 +250,8 @@ ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') >
   && recWxml.indexOf('result-days') > -1
   && recWxml.indexOf('result-divider') > -1
   && recWxml.indexOf('历史最长记录') > -1
-  && recWxml.indexOf('本周记录') > -1
+  && recWxml.indexOf('{{result.usedText}}记录') > -1
+  && recWxml.indexOf('本周记录') === -1
   && recWxml.indexOf('累计坚持') === -1
   && recWxml.indexOf('>行</view>') > -1
   && recWxml.indexOf('class="result-compare"') > -1
@@ -286,6 +296,16 @@ const wxmlCopy = ['habits', 'record', 'index']
   .replace(/<!--[\s\S]*?-->/g, ''); // 代码注释允许保留需求编号
 ok('真机表单文案无 C1~C5 编号', !/C[1-5]/.test(wxmlCopy));
 ok('真机表单文案无「上限次数 X」', !/上限次数\s*X/.test(wxmlCopy));
+
+// 空态图形：四个空态页统一用 app.wxss 的虚线圆，不再各页写 ◌ 字形
+const appWxss = fs.readFileSync(path.join(root, 'miniprogram/app.wxss'), 'utf8');
+ok('真机空态用统一虚线圆（无 ◌ 字形）', appWxss.indexOf('.empty-ic') > -1
+  && /\.empty-ic\s*\{[^}]*dashed/.test(appWxss)
+  && ['index', 'stats', 'records', 'habits'].every((n) => {
+    const w = fs.readFileSync(path.join(root, `miniprogram/pages/${n}/${n}.wxml`), 'utf8');
+    const s = fs.readFileSync(path.join(root, `miniprogram/pages/${n}/${n}.wxss`), 'utf8');
+    return w.indexOf('<view class="empty-ic"></view>') > -1 && s.indexOf('.empty-ic') === -1;
+  }));
 
 // ---------- 新增功能：真机结构 ----------
 const idxJs = fs.readFileSync(path.join(root, 'miniprogram/pages/index/index.js'), 'utf8');

@@ -2,6 +2,13 @@
 // 约定：records 为 checkins 数组，每条含 { habitId, date, count, note, createdAt }
 const D = require('./date.js');
 
+// 周期名词：首页 A6「今日/本周/本月破戒」与记录结果卡共用一套，避免各页各拼，
+// 也防止把日/月目标的分母说成「本周」
+const PERIOD_TEXT = { day: '今日', week: '本周', month: '本月' };
+function periodText(periodType) {
+  return PERIOD_TEXT[periodType] || '本周期';
+}
+
 // ---------- 基础聚合 ----------
 
 // 按日期聚合破戒次数：{ 'YYYY-MM-DD': count }
@@ -319,6 +326,7 @@ function habitDetail(habit, records, today) {
 }
 
 module.exports = {
+  periodText,
   countByDate,
   brokenDates,
   recordsOf,

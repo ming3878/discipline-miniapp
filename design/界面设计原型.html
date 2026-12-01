@@ -114,8 +114,12 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .habit-foot .cnt b{font-size:var(--t-body)}
 .cnt-clay{color:var(--clay)}
 .rec-btn{background:var(--pine);color:#fff;font-size:var(--t-sub);font-weight:600;padding:8px 14px;border-radius:9px}
-.empty{text-align:center;padding:60px 24px;color:var(--sub)}
-.empty .ic{font-size:38px;opacity:.5}
+.empty{text-align:center;padding:60px 17px;color:var(--sub)}
+/* 空态图形与真机同源：虚线圆，不用 ◌ 字形（细体在手机上只剩一层灰雾） */
+.empty-ic{width:42px;height:42px;margin:0 auto;border:1.7px dashed var(--mist-2);border-radius:50%;box-sizing:border-box}
+.empty-title{font-size:var(--t-h2);font-weight:600;color:var(--ink);margin-top:11px}
+.empty-sub{font-size:var(--t-sub);color:var(--sub);margin-top:5px;line-height:1.7}
+.empty-btn{display:inline-block;margin-top:17px;background:var(--pine);color:#fff;font-size:var(--t-body);font-weight:600;padding:9px 20px;border-radius:var(--rs)}
 
 /* ---------- 记录页 ---------- */
 .form-card{padding:18px;margin-top:6px}
@@ -225,6 +229,7 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .metric .v{font-size:var(--t-h);font-weight:700;color:var(--pine);line-height:1}
 .metric .v.sm{font-size:var(--t-h2)}
 .metric .u{font-size:var(--t-cap);color:var(--sub);font-weight:400}
+.metrics-note{font-size:var(--t-cap);color:var(--sub);line-height:1.6;margin:-4px 2px 0}
 .cal-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 10px}
 .cal-head .m{font-size:var(--t-h2);font-weight:600}
 /* 间距 10px：两个 36px 热区相邻时不重叠，否则点左箭头会误触右箭头 */
@@ -380,6 +385,35 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
               <div class="day"><div class="lbl">日</div><div class="bar b-future"></div></div>
             </div>
             <div class="habit-foot"><div class="cnt">本周破戒 <b class="cnt-clay num">2</b> / 1 次</div><div class="rec-btn">记一次</div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><span class="ti">⌂</span>今日</div>
+          <div class="tab"><span class="ti">▤</span>统计</div>
+          <div class="tab"><span class="ti">☰</span>戒断目标</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ========== 01e · 首页空态 ========== -->
+    <div class="screen-block">
+      <div class="screen-label">01e · 首页空态</div>
+      <div class="screen-desc">没有任何戒断目标时：虚线圆 + 一句引导 + 一个按钮；整块与按钮都进管理页</div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
+        <div class="body" style="padding-top:2px">
+          <div class="hero">
+            <div class="date num">11月26日 · 周四</div>
+            <div class="hero-row">
+              <h2>下午好，稳住。</h2>
+              <div class="pause-entry"><i class="pe-clock"></i><span class="pe-title">暂停一下</span></div>
+            </div>
+          </div>
+          <div class="empty">
+            <div class="empty-ic"></div>
+            <div class="empty-title">还没有戒断目标</div>
+            <div class="empty-sub">点此创建第一个戒断目标</div>
+            <div class="empty-btn">去创建 +</div>
           </div>
         </div>
         <div class="tabbar">
@@ -595,6 +629,8 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
             <div class="metric"><div class="k">达成目标</div><div class="v num">25<span class="u"> 次</span></div></div>
             <div class="metric"><div class="k">记录明细</div><div class="v sm" style="color:var(--sub);font-size:var(--t-body);padding-top:4px">查看 ›</div></div>
           </div>
+
+          <div class="metrics-note">达成目标只算已结束的周期，本期进行中</div>
 
           <div class="sec-label">最近 7 个周期的破戒次数</div>
           <div class="trend-card">

@@ -91,7 +91,6 @@ Page({
       const cards = habits.map((h) => {
         const detail = S.habitDetail(h, records, today);
         const streak = S.streakParts(h, records, today);
-        const periodNames = { day: '今日', week: '本周', month: '本月' };
         return {
           id: h._id,
           icon: h.icon,
@@ -104,7 +103,7 @@ Page({
           streakCompare: streak.compare,
           periodCount: detail.periodCount,
           limit: Number(h.limit),
-          periodName: periodNames[h.periodType] || '本周期'
+          periodName: S.periodText(h.periodType)
         };
       });
       this.setData({

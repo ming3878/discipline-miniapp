@@ -82,5 +82,11 @@ ok('11月破戒合计', trend.data[5].count, 6);
 const cmp = S.habitMonthCompare([habit, h2], allRecs, '2026-11', T);
 console.log('  本月主题对比:', cmp.list.map(x => x.habit.name + '=' + x.count).join(' '));
 
+console.log('--- 周期名词（结果卡与首页共用） ---');
+ok('periodText 周', S.periodText('week'), '本周');
+ok('periodText 日', S.periodText('day'), '今日');
+ok('periodText 月', S.periodText('month'), '本月');
+ok('periodText 未知周期兜底', S.periodText('quarter'), '本周期');
+
 console.log(fail ? '\nFAIL 存在口径不符' : '\nPASS 全部口径验证通过');
 process.exit(fail ? 1 : 0);

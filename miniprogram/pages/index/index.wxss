@@ -20,7 +20,6 @@
 
 /* 空态 */
 .empty { text-align: center; padding: 140rpx 40rpx; }
-.empty-ic { font-size: 90rpx; color: var(--mist); line-height: 1; }
 .empty-title { font-size: var(--t-h2); font-weight: 600; margin-top: 26rpx; }
 .empty-sub { font-size: var(--t-sub); color: var(--sub); margin-top: 12rpx; }
 .empty-btn {

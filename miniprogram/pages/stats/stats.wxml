@@ -2,7 +2,7 @@
   <view wx:if="{{loading}}" class="state-hint">加载中…</view>
 
   <view wx:elif="{{!hasData}}" class="empty">
-    <view class="empty-ic">◌</view>
+    <view class="empty-ic"></view>
     <view class="empty-title">还没有统计数据</view>
     <view class="empty-sub">创建戒断目标并记录后，这里会显示趋势</view>
   </view>
