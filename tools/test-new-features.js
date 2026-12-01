@@ -101,7 +101,7 @@ const monthRecs = [
 
 ok('月：最近已结束自然月，不含当前月', () => {
   const t = S.recentPeriodTrend(monthHabit, monthRecs, T, 7);
-  assert.deepStrictEqual(t.data.map((d) => d.label), ['6月', '7月', '8月', '9月', '10月']);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1月', '第2月', '第3月', '第4月', '第5月']);
   assert.deepStrictEqual(t.data.map((d) => d.count), [1, 0, 4, 0, 0]);
 });
 
@@ -138,8 +138,48 @@ ok('最多取 7 个周期', () => {
   const h = Object.assign({}, monthHabit, { startDate: '2025-01-10' });
   const t = S.recentPeriodTrend(h, [], T, 7);
   assert.strictEqual(t.data.length, 7);
-  assert.strictEqual(t.data[0].label, '4月');
-  assert.strictEqual(t.data[6].label, '10月');
+  assert.strictEqual(t.data[0].label, '第1月');
+  assert.strictEqual(t.data[6].label, '第7月');
+});
+
+ok('横轴是周期序号，不是具体日期：周用第N周', () => {
+  const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1周', '第2周', '第3周', '第4周']);
+});
+
+ok('横轴序号：日类型用第N天', () => {
+  const t = S.recentPeriodTrend(dayHabit, dayRecs, T, 7);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1天', '第2天', '第3天', '第4天']);
+});
+
+ok('详情行时间范围：周显示起止两日', () => {
+  const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
+  assert.strictEqual(t.data[0].range, '10/26–11/1');
+  assert.strictEqual(t.data[1].range, '11/2–11/8');
+});
+
+ok('详情行时间范围：日只显示一天，不出现重复区间', () => {
+  const t = S.recentPeriodTrend(dayHabit, dayRecs, T, 7);
+  assert.strictEqual(t.data[0].range, '11/20');
+  assert.ok(t.data[0].range.indexOf('–') === -1);
+});
+
+ok('详情行时间范围：月显示月份', () => {
+  const t = S.recentPeriodTrend(monthHabit, monthRecs, T, 7);
+  assert.strictEqual(t.data[0].range, '6月');
+});
+
+ok('pickTrend 只切选中项，不重新拉数据', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
+  const body = js.slice(js.indexOf('pickTrend('), js.indexOf('// 构建月历网格'));
+  assert.ok(body.indexOf("'trend.pickIndex'") > -1 && body.indexOf("'trend.pick'") > -1);
+  assert.ok(!/DB\.|getCheckins|getHabitById/.test(body), '切换不应触发数据库请求');
+});
+
+ok('默认选中最近一个已结束周期', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
+  assert.ok(js.indexOf('trend.pickIndex = trend.data.length - 1') > -1);
+  assert.ok(js.indexOf('trend.pick = trend.data.length ?') > -1);
 });
 
 ok('现有口径未被改动', () => {

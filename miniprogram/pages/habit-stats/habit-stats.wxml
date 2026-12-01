@@ -36,19 +36,21 @@
     </view>
   </view>
 
-  <!-- 近 7 个已结束周期趋势：实际次数为主，上限虚线只作参考 -->
+  <!-- 近 7 个已结束周期趋势：柱高为主信息，上限虚线只作参考；点柱子看具体时间与次数 -->
   <view class="section-label">最近 7 个周期的破戒次数</view>
   <view class="trend-card">
-    <view class="trend-legend">
-      <view><i class="lg lg-bar"></i>实际次数</view>
-      <view><i class="lg lg-line"></i>{{trendLimitLabel}}</view>
-    </view>
     <view class="trend-body">
       <!-- 绘图区：虚线按 limitPct 定位，与柱高同一基准 -->
       <view class="trend-plot">
         <view class="trend-limit" style="bottom:{{trend.limitPct}}%"></view>
         <view class="trend-bars">
-          <view wx:for="{{trend.data}}" wx:key="start" class="trend-col">
+          <view
+            wx:for="{{trend.data}}"
+            wx:key="start"
+            class="trend-col"
+            data-i="{{index}}"
+            bindtap="pickTrend"
+          >
             <view class="trend-bar-wrap">
               <view wx:if="{{item.zero}}" class="trend-zero"></view>
               <view wx:else class="trend-bar {{item.over ? 'trend-over' : ''}}" style="height:{{item.heightPct}}%"></view>
@@ -56,12 +58,16 @@
           </view>
         </view>
       </view>
-      <!-- 标签行：与绘图区同为 7 等分，保证数字对准柱子 -->
+      <!-- 标签行：与绘图区同为 7 等分，序号对准柱子 -->
       <view class="trend-axis">
         <view wx:for="{{trend.data}}" wx:key="start" class="trend-col">
-          <view class="trend-num num {{item.over ? 'clay' : ''}}">{{item.count}}</view>
-          <view class="trend-label num">{{item.label}}</view>
+          <view class="trend-label num {{index === trend.pickIndex ? 'trend-label-on' : ''}}">{{item.label}}</view>
         </view>
+      </view>
+      <!-- 详情行：替换掉压在柱底的具体次数，点哪根就显示哪一段 -->
+      <view wx:if="{{trend.pick}}" class="trend-detail">
+        <text class="trend-detail-range num">{{trend.pick.range}}</text>
+        <text class="trend-detail-count num {{trend.pick.over ? 'clay' : ''}}">{{trend.pick.count}} 次</text>
       </view>
     </view>
     <view wx:if="{{trend.data.length === 0}}" class="trend-empty">还没有已结束的周期</view>

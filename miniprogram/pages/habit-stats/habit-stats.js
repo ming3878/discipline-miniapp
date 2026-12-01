@@ -53,6 +53,9 @@ Page({
       const detail = S.habitDetail(habit, records, today);
       // 近 7 个已结束周期趋势：复用 stats.js 的周期口径，含当前 limit 参考线
       const trend = S.recentPeriodTrend(habit, records, today, 7);
+      // 默认选中最近一个已结束周期，具体时间与次数在详情行展示，点击柱子切换
+      trend.pickIndex = trend.data.length - 1;
+      trend.pick = trend.data.length ? trend.data[trend.pickIndex] : null;
       // WXML 不支持 .slice()，在 JS 层预处理显示用日期
       detail.startDateDisplay = detail.startDate.slice(5);
       // 头部小字：周期目标 + 起点（与原型一致）
@@ -63,7 +66,6 @@ Page({
         habit: habitView,
         detail,
         trend,
-        trendLimitLabel: `${habit.periodType === 'day' ? '每日' : habit.periodType === 'week' ? '每周' : '每月'}上限 ${trend.limit} 次`,
         today
       });
       this.buildMonth(month, habit, records, today);
@@ -72,6 +74,17 @@ Page({
       console.error('[单卡统计] 加载失败', err);
       wx.showToast({ title: '加载失败', icon: 'none' });
     }
+  },
+
+  // 点柱子切换详情：只换选中的周期，不重新拉数据
+  pickTrend(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const trend = this.data.trend;
+    if (!trend || !trend.data || !trend.data[i]) return;
+    this.setData({
+      'trend.pickIndex': i,
+      'trend.pick': trend.data[i]
+    });
   },
 
   // 构建月历网格

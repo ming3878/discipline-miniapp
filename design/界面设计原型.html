@@ -197,10 +197,6 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 
 /* ---------- 近 7 周期趋势 ---------- */
 .trend-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
-.trend-legend{display:flex;gap:12px;font-size:var(--t-cap);color:var(--sub);margin-bottom:10px}
-.trend-legend view{display:flex;align-items:center}
-.trend-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
-.trend-legend i.lg-line{width:11px;height:0;border-top:1px dashed var(--sub);background:transparent!important;border-radius:0}
 .trend-plot{position:relative;height:102px}
 .trend-limit{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--sub);z-index:2}
 .trend-bars{position:absolute;inset:0;display:flex;align-items:stretch}
@@ -211,9 +207,12 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .trend-zero{width:17px;max-width:70%;height:1px;background:var(--mist)}
 .trend-axis{display:flex;margin-top:5px}
 .trend-axis .trend-col{justify-content:flex-start}
-.trend-num{font-size:var(--t-cap);color:var(--sub);line-height:1.2}
-.trend-num.clay{color:var(--clay-ink)}
-.trend-label{font-size:var(--t-cap);color:var(--faint);line-height:1.2;margin-top:2px}
+.trend-label{font-size:var(--t-cap);color:var(--faint);line-height:1.2;padding:3px 0}
+.trend-label-on{color:var(--pine);font-weight:700}
+.trend-detail{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.trend-detail-range{font-size:var(--t-sub);color:var(--sub)}
+.trend-detail-count{font-size:var(--t-h2);font-weight:700;color:var(--ink)}
+.trend-detail-count.clay{color:var(--clay-ink)}
 
 /* ---------- 单卡统计 ---------- */
 .detail-head{display:flex;align-items:center;gap:12px;padding:6px 2px 16px}
@@ -574,13 +573,32 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 
           <div class="sec-label">最近 7 个周期的破戒次数</div>
           <div class="trend-card">
-            <div class="trend-legend"><div><i style="background:var(--pine)"></i>实际次数</div><div><i class="lg-line"></i>每周上限 3 次</div></div>
             <div class="trend-body">
               <div class="trend-plot">
                 <div class="trend-limit" style="bottom:100%"></div>
-                <div class="trend-bars"><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:67%"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:33%"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div></div>
+                <div class="trend-bars">
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:67%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:33%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                </div>
               </div>
-              <div class="trend-axis"><div class="trend-col"><div class="trend-num num">2</div><div class="trend-label num">10/5</div></div><div class="trend-col"><div class="trend-num num">1</div><div class="trend-label num">10/12</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">10/19</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">10/26</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/2</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/9</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/16</div></div></div>
+              <div class="trend-axis">
+                <div class="trend-col"><div class="trend-label num">第1周</div></div>
+                <div class="trend-col"><div class="trend-label num">第2周</div></div>
+                <div class="trend-col"><div class="trend-label num">第3周</div></div>
+                <div class="trend-col"><div class="trend-label num">第4周</div></div>
+                <div class="trend-col"><div class="trend-label num">第5周</div></div>
+                <div class="trend-col"><div class="trend-label num">第6周</div></div>
+                <div class="trend-col"><div class="trend-label num trend-label-on">第7周</div></div>
+              </div>
+              <div class="trend-detail">
+                <span class="trend-detail-range num">11/16–11/22</span>
+                <span class="trend-detail-count num">0 次</span>
+              </div>
             </div>
           </div>
 

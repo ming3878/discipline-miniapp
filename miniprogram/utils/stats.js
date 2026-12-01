@@ -181,12 +181,17 @@ function recentPeriodTrend(habit, records, today, n) {
   const periods = completedPeriods(habit, today).slice(-(n || 7));
   const rs = recordsOf(habit._id, records);
   const limit = Number(habit.limit);
-  const data = periods.map(([start, end]) => {
-    const label = habit.periodType === 'month'
-      ? D.monthLabel(start)   // 月：11月
-      : D.shortDate(start);   // 日/周：起始日 11/20
+  const type = habit.periodType;
+  const unitWord = type === 'month' ? '月' : (type === 'day' ? '天' : '周');
+  const data = periods.map(([start, end], i) => {
     const count = countInRange(rs, start, end);
-    return { start, end, label, count, over: count > limit };
+    // 横轴用周期序号而不是起始日期：日期看不出「这是哪一周」，序号才方便对着「最近 7 个」读
+    const label = `第${i + 1}${unitWord}`;
+    // 详情行文案：点击某根柱子时展示该周期的实际起止与次数
+    const range = type === 'month'
+      ? D.monthLabel(start)
+      : (start === end ? D.shortDate(start) : `${D.shortDate(start)}–${D.shortDate(end)}`);
+    return { start, end, label, range, count, over: count > limit };
   });
   // 上限线必须在图内可见，所以最大值至少取到 limit
   const max = Math.max(limit, 1, ...data.map((d) => d.count));
