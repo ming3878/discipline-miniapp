@@ -190,6 +190,7 @@ ok('结果卡历史最长记录', d02b.indexOf(`<span>历史最长记录</span><
 ok('结果卡本周记录', d02b.indexOf(`<span>本周记录</span><span class="num${rcOver ? ' result-over' : ''}">${rcUsed} / ${rch.limit} 次</span>`) > -1, `${rcUsed}/${rch.limit}`);
 ok('结果卡已删累计坚持行', d02b.indexOf('累计坚持') === -1);
 ok('结果卡无旧版结语/图标行', d02b.indexOf('result-tip') === -1 && d02b.indexOf('result-icon') === -1);
+ok('结果卡三栏等高对齐（原型）', (d02b.match(/class="result-top"/g) || []).length === 2 && html.indexOf('.result-top{height:25px;display:flex;align-items:center}') > -1 && html.indexOf('.result-arrow{flex:0 0 auto;height:25px;') > -1);
 ok('结果卡按钮', d02b.indexOf('>行</div>') > -1);
 const recWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxml'), 'utf8');
 ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1
@@ -200,8 +201,11 @@ ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') >
   && recWxml.indexOf('累计坚持') === -1
   && recWxml.indexOf('>行</view>') > -1
   && recWxml.indexOf('class="result-compare"') > -1
-  && recWxml.indexOf('class="result-arrow-line"') > -1);
+  && recWxml.indexOf('class="result-arrow-line"') > -1
+  && recWxml.indexOf('class="result-icon"') === -1
+  && (recWxml.match(/class="result-top"/g) || []).length === 2);
 const recWxss = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxss'), 'utf8');
+ok('结果卡三栏等高对齐（真机）', /\.result-top\s*\{[^}]*height:\s*60rpx;[^}]*align-items:\s*center/.test(recWxss) && /\.result-arrow\s*\{[^}]*height:\s*60rpx;[^}]*align-items:\s*center/.test(recWxss));
 ok('结果卡层级：数字大于行动词（原型）', html.indexOf('.result-days{font-size:var(--t-num-2)') > -1 && html.indexOf('.result-action{font-size:var(--t-body)') > -1);
 ok('结果卡层级：数字大于行动词（真机）', /\.result-days\s*\{[^}]*font-size:\s*var\(--t-num-2\)/.test(recWxss) && /\.result-action\s*\{[^}]*font-size:\s*var\(--t-body\)/.test(recWxss));
 ok('结果卡箭头可辨识（原型）', html.indexOf('.result-arrow-line{width:12px;height:1px;background:var(--sub)}') > -1 && html.indexOf('.result-arrow-head{font-size:var(--t-h);color:var(--sub)') > -1);

@@ -53,7 +53,7 @@
     <view class="result-card">
       <view class="result-compare">
         <view class="result-side">
-          <view class="result-days num">{{result.beforeDays}}<text class="result-unit"> 天</text></view>
+          <view class="result-top"><view class="result-days num">{{result.beforeDays}}<text class="result-unit"> 天</text></view></view>
           <view class="result-caption">{{result.beforeLabel}}</view>
         </view>
         <view class="result-arrow">
@@ -61,7 +61,7 @@
           <view class="result-arrow-head">›</view>
         </view>
         <view class="result-side result-side-after">
-          <view class="result-action">{{result.action}}</view>
+          <view class="result-top"><view class="result-action">{{result.action}}</view></view>
           <view class="result-saved">{{result.savedText}}</view>
         </view>
       </view>
