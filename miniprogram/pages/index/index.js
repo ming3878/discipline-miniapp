@@ -10,7 +10,17 @@ Page({
     dateLabel: '',
     greet: '',
     total: 0,
-    cards: []
+    cards: [],
+    // 暂停一下：纯本地倒计时，不写库、不进任何统计
+    pauseOpen: false,
+    pauseStage: 'countdown',   // countdown / ask
+    pauseHabitId: '',
+    pauseMinutes: 10,
+    pauseTotal: 600,
+    pauseLeft: 600,
+    pauseClock: '10:00',
+    pauseFill: 100,
+    pauseEndAt: 0
   },
 
   onLoad() {
@@ -42,6 +52,16 @@ Page({
   onShow() {
     // 跨零点从后台切回时重新取当天日期并刷新
     this.loadData();
+    // 后台/锁屏回来按结束时间戳重算，不依赖 setInterval 是否在后台跑过
+    if (this.data.pauseOpen && this.data.pauseStage === 'countdown') this.syncPause();
+  },
+
+  onHide() {
+    this.stopPauseTimer();
+  },
+
+  onUnload() {
+    this.stopPauseTimer();
   },
 
   onPullDownRefresh() {
@@ -87,6 +107,81 @@ Page({
       wx.showToast({ title: '加载失败，请重试', icon: 'none' });
     }
   },
+
+  // ---------- 暂停一下：冲动缓冲，不写库、不影响任何统计 ----------
+  fmtClock(totalSec) {
+    const s = Math.max(0, Math.ceil(totalSec));
+    const mm = Math.floor(s / 60);
+    const ss = s % 60;
+    return `${mm < 10 ? '0' : ''}${mm}:${ss < 10 ? '0' : ''}${ss}`;
+  },
+
+  openPause() {
+    const cards = this.data.cards || [];
+    // 默认选中第一个目标；单目标时不再显示选择项
+    const defaultId = cards.length ? cards[0].id : '';
+    this.setData({
+      pauseOpen: true,
+      pauseStage: 'countdown',
+      pauseHabitId: this.data.pauseHabitId || defaultId
+    });
+    this.startPause(10);
+  },
+
+  // 选目标只切换高亮，不重置倒计时（避免误触把已等待的时间清零）
+  pickPauseHabit(e) {
+    this.setData({ pauseHabitId: e.currentTarget.dataset.id });
+  },
+
+  startPause(minutes) {
+    this.stopPauseTimer();
+    const total = minutes * 60;
+    const endAt = Date.now() + total * 1000;
+    this.setData({
+      pauseStage: 'countdown',
+      pauseMinutes: minutes,
+      pauseTotal: total,
+      pauseLeft: total,
+      pauseClock: this.fmtClock(total),
+      pauseFill: 100,
+      pauseEndAt: endAt
+    });
+    this._pauseTimer = setInterval(() => this.syncPause(), 1000);
+  },
+
+  // 按结束时间戳算剩余，天然兼容后台挂起 / 锁屏
+  syncPause() {
+    const left = Math.max(0, Math.ceil((this.data.pauseEndAt - Date.now()) / 1000));
+    const clock = this.fmtClock(left);
+    const fill = this.data.pauseTotal ? Math.round(left / this.data.pauseTotal * 100) : 0;
+    if (left <= 0) {
+      this.stopPauseTimer();
+      this.setData({ pauseStage: 'ask', pauseLeft: 0, pauseClock: '00:00', pauseFill: 0 });
+    } else {
+      this.setData({ pauseLeft: left, pauseClock: clock, pauseFill: fill });
+    }
+  },
+
+  stopPauseTimer() {
+    if (this._pauseTimer) {
+      clearInterval(this._pauseTimer);
+      this._pauseTimer = null;
+    }
+  },
+
+  // 提前退出：只关弹层，不留任何记录
+  closePause() {
+    this.stopPauseTimer();
+    this.setData({ pauseOpen: false });
+  },
+
+  // 倒计时结束后的两个反馈都不评价、不写库，只是关掉
+  pauseFeedback() {
+    this.stopPauseTimer();
+    this.setData({ pauseOpen: false });
+  },
+
+  noop() {},
 
   goRecord(e) {
     const id = e.currentTarget.dataset.id;

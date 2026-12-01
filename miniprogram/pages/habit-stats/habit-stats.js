@@ -51,6 +51,8 @@ Page({
       this.records = records;
       const month = this.data.month || today.slice(0, 7);
       const detail = S.habitDetail(habit, records, today);
+      // 近 7 个已结束周期趋势：复用 stats.js 的周期口径，含当前 limit 参考线
+      const trend = S.recentPeriodTrend(habit, records, today, 7);
       // WXML 不支持 .slice()，在 JS 层预处理显示用日期
       detail.startDateDisplay = detail.startDate.slice(5);
       // 头部小字：周期目标 + 起点（与原型一致）
@@ -60,6 +62,8 @@ Page({
       this.setData({
         habit: habitView,
         detail,
+        trend,
+        trendLimitLabel: `${habit.periodType === 'day' ? '每日' : habit.periodType === 'week' ? '每周' : '每月'}上限 ${trend.limit} 次`,
         today
       });
       this.buildMonth(month, habit, records, today);

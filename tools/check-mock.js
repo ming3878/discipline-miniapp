@@ -56,9 +56,14 @@ console.log('数据源：' + mock.habits.length + ' 个戒断目标 / ' + mock.r
 
 // ---------- 01 首页 ----------
 console.log('--- 01 首页 ---');
-const home = screen('01', '01 · 首页', '02 · 破戒记录页');
+const home = screen('01', '01 · 首页', '01b · 暂停一下');
 const [, hm, hd] = T.split('-');
 ok('顶部日期与星期', home.indexOf(`${Number(hm)}月${Number(hd)}日 · 周${D.weekdayLabel(T)}`) > -1);
+ok('首页暂停入口（原型）', home.indexOf('class="pause-entry"') > -1
+  && home.indexOf('暂停一下') > -1 && home.indexOf('冲动来了？先等十分钟再决定') > -1);
+const pauseScreen = screen('01b', '01b · 暂停一下', '02 · 破戒记录页');
+ok('暂停弹层只问想法不评价（原型）', pauseScreen.indexOf('这十分钟不属于破戒，也不需要理由。') > -1
+  && pauseScreen.indexOf('现在退出') > -1 && pauseScreen.indexOf('›') === -1);
 const cards = home.split('<div class="habit"').slice(1);
 eq('卡片数量', cards.length, habits.length);
 habits.forEach((h, i) => {
@@ -95,6 +100,19 @@ ok('当前已戒', d04.indexOf(`<div class="k">当前已戒</div><div class="v n
 ok('最长已戒', d04.indexOf(`<div class="k">最长已戒</div><div class="v num">${det.longestDays}<span class="u"> 天</span>`) > -1);
 ok('合计破戒', d04.indexOf(`<div class="k">合计破戒</div><div class="v num" style="color:var(--clay)">${det.total}<span class="u"> 次</span>`) > -1);
 ok('达成目标', d04.indexOf(`<div class="k">达成目标</div><div class="v num">${det.achieved}<span class="u"> 次</span>`) > -1);
+
+// 近 7 周期趋势：原型数字必须由真实 stats.js 反算，防止假数据与代码对不上
+const deck = S.recentPeriodTrend(a, records.concat([{
+  habitId: mock.resultCard.habitId, date: mock.resultCard.date, count: mock.resultCard.count
+}]), T, 7);
+ok('趋势图标题与上限图例（原型）', d04.indexOf('最近 7 个周期的破戒次数') > -1
+  && d04.indexOf(`每周上限 ${deck.limit} 次`) > -1);
+const trendNums = Array.from(d04.matchAll(/class="trend-num num">(\d+)<\/div><div class="trend-label num">([^<]+)<\/div>/g))
+  .map((m) => ({ count: m[1], label: m[2] }));
+eq('趋势图逐周期次数与标签', trendNums, deck.data.map((d) => ({ count: String(d.count), label: d.label })));
+ok('趋势图上限虚线位置（原型）', d04.indexOf(`class="trend-limit" style="bottom:${deck.limitPct}%`) > -1);
+ok('空周期用零基线（原型）', (d04.match(/class="trend-zero"/g) || []).length === deck.data.filter((d) => d.zero).length);
+
 const month = T.slice(0, 7);
 ok('月历月份标题', d04.indexOf(`${T.slice(0, 4)} 年 ${Number(T.slice(5, 7))} 月`) > -1);
 const calExpected = S.monthCells(a, records, month, T)
@@ -242,6 +260,20 @@ const wxmlCopy = ['habits', 'record', 'index']
   .replace(/<!--[\s\S]*?-->/g, ''); // 代码注释允许保留需求编号
 ok('真机表单文案无 C1~C5 编号', !/C[1-5]/.test(wxmlCopy));
 ok('真机表单文案无「上限次数 X」', !/上限次数\s*X/.test(wxmlCopy));
+
+// ---------- 新增功能：真机结构 ----------
+const idxJs = fs.readFileSync(path.join(root, 'miniprogram/pages/index/index.js'), 'utf8');
+ok('真机首页暂停入口与弹层', idxWxml.indexOf('class="pause-entry"') > -1
+  && idxWxml.indexOf('pauseClock') > -1 && idxWxml.indexOf('pauseFeedback') > -1);
+ok('暂停按时间戳倒计时、不写库', idxJs.indexOf('pauseEndAt - Date.now()') > -1
+  && !/DB\.(addCheckin|addHabit)/.test(idxJs.slice(idxJs.indexOf('openPause'))));
+
+const dsWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.wxml'), 'utf8');
+const dsJs = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
+ok('真机单卡页趋势图结构', dsWxml.indexOf('trend-limit') > -1
+  && dsWxml.indexOf('trend.data') > -1 && dsWxml.indexOf('trend-zero') > -1);
+ok('趋势数据来自 stats.js 而非页面自算', dsJs.indexOf('S.recentPeriodTrend(') > -1
+  && !/weekStart|monthFirst/.test(dsJs));
 ok('表单 label 原型与真机一致', d03.indexOf('从哪天开始戒') > -1 && d03.indexOf('>目标周期<') > -1);
 
 console.log('');

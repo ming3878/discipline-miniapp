@@ -121,3 +121,44 @@
   font-size: var(--t-sub);
   font-weight: 600;
 }
+
+/* 近 7 周期趋势：柱高为主信息，上限虚线只作辅助，不抢视觉焦点 */
+.trend-card {
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: 33rpx;
+  padding: 28rpx 24rpx 24rpx;
+  box-sizing: border-box;
+}
+.trend-legend { display: flex; gap: 28rpx; font-size: var(--t-cap); color: var(--sub); margin-bottom: 24rpx; }
+.trend-legend view { display: flex; align-items: center; }
+.lg-bar { background: var(--pine); border-radius: 3rpx; }
+.lg-line { width: 22rpx; height: 0; border-top: 2rpx dashed var(--sub); background: transparent !important; border-radius: 0; }
+.trend-body { width: 100%; box-sizing: border-box; }
+.trend-plot { position: relative; height: 240rpx; }
+.trend-limit {
+  position: absolute;
+  left: 0; right: 0;
+  height: 0;
+  border-top: 2rpx dashed var(--sub);
+  z-index: 2;
+  pointer-events: none;
+}
+/* 必须 stretch：flex-end 会让列按内容收缩，柱子的百分比高度就失去基准 */
+.trend-bars { position: absolute; inset: 0; display: flex; align-items: stretch; }
+.trend-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.trend-bar-wrap { width: 100%; flex: 1 1 auto; display: flex; align-items: flex-end; justify-content: center; }
+.trend-bar {
+  width: 40rpx;
+  max-width: 70%;
+  background: var(--sage);
+  border-radius: 8rpx 8rpx 0 0;
+  min-height: 4rpx;
+}
+.trend-over { background: var(--clay); }
+.trend-zero { width: 40rpx; max-width: 70%; height: 2rpx; background: var(--mist); }
+.trend-axis { display: flex; margin-top: 12rpx; }
+.trend-axis .trend-col { justify-content: flex-start; }
+.trend-num { font-size: var(--t-cap); color: var(--sub); line-height: 1.2; }
+.trend-label { font-size: var(--t-cap); color: var(--faint); line-height: 1.2; margin-top: 4rpx; }
+.trend-empty { text-align: center; font-size: var(--t-sub); color: var(--sub); padding: 40rpx 0 20rpx; }

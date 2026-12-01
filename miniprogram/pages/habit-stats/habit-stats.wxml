@@ -36,6 +36,37 @@
     </view>
   </view>
 
+  <!-- 近 7 个已结束周期趋势：实际次数为主，上限虚线只作参考 -->
+  <view class="section-label">最近 7 个周期的破戒次数</view>
+  <view class="trend-card">
+    <view class="trend-legend">
+      <view><i class="lg lg-bar"></i>实际次数</view>
+      <view><i class="lg lg-line"></i>{{trendLimitLabel}}</view>
+    </view>
+    <view class="trend-body">
+      <!-- 绘图区：虚线按 limitPct 定位，与柱高同一基准 -->
+      <view class="trend-plot">
+        <view class="trend-limit" style="bottom:{{trend.limitPct}}%"></view>
+        <view class="trend-bars">
+          <view wx:for="{{trend.data}}" wx:key="start" class="trend-col">
+            <view class="trend-bar-wrap">
+              <view wx:if="{{item.zero}}" class="trend-zero"></view>
+              <view wx:else class="trend-bar {{item.over ? 'trend-over' : ''}}" style="height:{{item.heightPct}}%"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- 标签行：与绘图区同为 7 等分，保证数字对准柱子 -->
+      <view class="trend-axis">
+        <view wx:for="{{trend.data}}" wx:key="start" class="trend-col">
+          <view class="trend-num num {{item.over ? 'clay' : ''}}">{{item.count}}</view>
+          <view class="trend-label num">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{trend.data.length === 0}}" class="trend-empty">还没有已结束的周期</view>
+  </view>
+
   <!-- 月历破戒图 -->
   <view class="section-label">月历破戒情况</view>
   <view class="cal-head">

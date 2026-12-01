@@ -167,6 +167,43 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .icon-btn.del{color:var(--clay)}
 .add-dash{border:1.5px dashed var(--sage);border-radius:13px;padding:14px;text-align:center;color:var(--sage-ink);font-size:var(--t-body);font-weight:600;background:var(--sage-soft)}
 
+/* ---------- 暂停一下 ---------- */
+.pause-entry{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:12px}
+.pe-mark{width:29px;height:29px;flex-shrink:0;border-radius:50%;background:var(--mist-soft);color:var(--pine);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+.pe-text{flex:1;min-width:0}
+.pe-title{font-size:var(--t-h2);font-weight:600;color:var(--ink)}
+.pe-sub{font-size:var(--t-cap);color:var(--sub);margin-top:3px}
+.pe-arrow{font-size:var(--t-h2);color:var(--faint);line-height:1}
+.pause-panel{background:var(--surface);border-radius:14px;padding:20px 17px 17px;text-align:center}
+.pause-panel-title{font-size:var(--t-h);font-weight:700}
+.pause-panel-sub{font-size:var(--t-sub);color:var(--sub);margin-top:6px;line-height:1.5}
+.pause-clock{font-size:var(--t-num);font-weight:700;color:var(--pine);margin:18px 0 10px;line-height:1}
+.pause-track{height:4px;border-radius:4px;background:var(--mist-soft);overflow:hidden}
+.pause-fill{height:100%;background:var(--pine);border-radius:4px}
+.pause-quit{text-align:center;font-size:var(--t-sub);color:var(--sub);margin-top:17px;padding:7px}
+.pause-opt{border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center;font-size:var(--t-body);color:var(--ink);margin-top:10px}
+.pause-opt-main{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600;margin-top:17px}
+
+/* ---------- 近 7 周期趋势 ---------- */
+.trend-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
+.trend-legend{display:flex;gap:12px;font-size:var(--t-cap);color:var(--sub);margin-bottom:10px}
+.trend-legend view{display:flex;align-items:center}
+.trend-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+.trend-legend i.lg-line{width:11px;height:0;border-top:1px dashed var(--sub);background:transparent!important;border-radius:0}
+.trend-plot{position:relative;height:102px}
+.trend-limit{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--sub);z-index:2}
+.trend-bars{position:absolute;inset:0;display:flex;align-items:stretch}
+.trend-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.trend-bar-wrap{width:100%;flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center}
+.trend-bar{width:17px;max-width:70%;background:var(--sage);border-radius:3px 3px 0 0;min-height:2px}
+.trend-bar.trend-over{background:var(--clay)}
+.trend-zero{width:17px;max-width:70%;height:1px;background:var(--mist)}
+.trend-axis{display:flex;margin-top:5px}
+.trend-axis .trend-col{justify-content:flex-start}
+.trend-num{font-size:var(--t-cap);color:var(--sub);line-height:1.2}
+.trend-num.clay{color:var(--clay-ink)}
+.trend-label{font-size:var(--t-cap);color:var(--faint);line-height:1.2;margin-top:2px}
+
 /* ---------- 单卡统计 ---------- */
 .detail-head{display:flex;align-items:center;gap:12px;padding:6px 2px 16px}
 .detail-head .emoji{width:46px;height:46px;font-size:22px}
@@ -278,6 +315,12 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
             <div class="sub">3 个戒断目标正在坚持中</div>
           </div>
 
+          <div class="pause-entry">
+            <div class="pe-mark">◌</div>
+            <div class="pe-text"><div class="pe-title">暂停一下</div><div class="pe-sub">冲动来了？先等十分钟再决定</div></div>
+            <div class="pe-arrow">›</div>
+          </div>
+
           <div class="habit">
             <div class="habit-top">
               <div class="habit-id"><div class="emoji">🚭</div><div><div class="habit-name">戒烟</div><div class="habit-sub">为了家人，也为了自己</div></div></div>
@@ -336,6 +379,27 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
           <div class="tab on"><span class="ti">⌂</span>今日</div>
           <div class="tab"><span class="ti">▤</span>统计</div>
           <div class="tab"><span class="ti">☰</span>戒断目标</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ========== 1b 暂停一下 ========== -->
+    <div class="screen-block">
+      <div class="screen-label">01b · 暂停一下（冲动缓冲）</div>
+      <div class="screen-desc">倒计时不写库、不算破戒；结束后只问想法，不评价</div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
+        <div class="body" style="padding-top:2px">
+          <div class="hero"><div class="date num">11月26日 · 周四</div><h2>下午好，稳住。</h2><div class="sub">3 个戒断目标正在坚持中</div></div>
+        </div>
+        <div style="position:absolute;inset:0;background:rgba(31,42,38,.5);display:flex;align-items:center;justify-content:center;padding:20px">
+          <div class="pause-panel" style="width:100%">
+            <div class="pause-panel-title">暂停一下</div>
+            <div class="pause-panel-sub">这十分钟不属于破戒，也不需要理由。</div>
+            <div class="pause-clock num">09:42</div>
+            <div class="pause-track"><div class="pause-fill" style="width:97%"></div></div>
+            <div class="pause-quit">现在退出</div>
+          </div>
         </div>
       </div></div>
     </div>
@@ -472,6 +536,18 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
             <div class="metric"><div class="k">合计破戒</div><div class="v num" style="color:var(--clay)">9<span class="u"> 次</span></div></div>
             <div class="metric"><div class="k">达成目标</div><div class="v num">25<span class="u"> 次</span></div></div>
             <div class="metric"><div class="k">记录明细</div><div class="v sm" style="color:var(--sub);font-size:var(--t-body);padding-top:4px">查看 ›</div></div>
+          </div>
+
+          <div class="sec-label">最近 7 个周期的破戒次数</div>
+          <div class="trend-card">
+            <div class="trend-legend"><div><i style="background:var(--pine)"></i>实际次数</div><div><i class="lg-line"></i>每周上限 3 次</div></div>
+            <div class="trend-body">
+              <div class="trend-plot">
+                <div class="trend-limit" style="bottom:100%"></div>
+                <div class="trend-bars"><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:67%"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:33%"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div><div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div></div>
+              </div>
+              <div class="trend-axis"><div class="trend-col"><div class="trend-num num">2</div><div class="trend-label num">10/5</div></div><div class="trend-col"><div class="trend-num num">1</div><div class="trend-label num">10/12</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">10/19</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">10/26</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/2</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/9</div></div><div class="trend-col"><div class="trend-num num">0</div><div class="trend-label num">11/16</div></div></div>
+            </div>
           </div>
 
           <div class="sec-label">月历破戒情况</div>

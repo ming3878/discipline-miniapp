@@ -87,3 +87,84 @@
   padding: 18rpx 32rpx;
   border-radius: 20rpx;
 }
+
+/* 暂停一下：低调入口（纸底细边，不用主色抢卡片焦点） */
+.pause-entry {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--rs);
+  padding: 26rpx 30rpx;
+  margin-bottom: 30rpx;
+}
+.pe-mark {
+  width: 68rpx; height: 68rpx; flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--mist-soft);
+  color: var(--pine);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40rpx; line-height: 1;
+}
+.pe-text { flex: 1; min-width: 0; }
+.pe-title { font-size: var(--t-h2); font-weight: 600; color: var(--ink); }
+.pe-sub { font-size: var(--t-cap); color: var(--sub); margin-top: 6rpx; }
+.pe-arrow { font-size: var(--t-h2); color: var(--faint); line-height: 1; }
+
+/* 暂停弹层 */
+.pause-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(31, 42, 38, .5);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+}
+.pause-panel {
+  width: 78%;
+  background: var(--surface);
+  border-radius: 32rpx;
+  padding: 48rpx 40rpx 40rpx;
+  box-sizing: border-box;
+}
+.pause-panel-title { font-size: var(--t-h); font-weight: 700; text-align: center; letter-spacing: -.02em; }
+.pause-panel-sub { font-size: var(--t-sub); color: var(--sub); text-align: center; margin-top: 14rpx; line-height: 1.5; }
+
+/* 目标选择：横向可换行的小胶囊 */
+.pause-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 14rpx; margin-top: 32rpx; }
+.pause-pick {
+  font-size: var(--t-sub);
+  color: var(--sub);
+  padding: 12rpx 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 100rpx;
+}
+.pause-pick.pp-on { border-color: var(--pine); color: var(--pine); background: var(--paper); font-weight: 600; }
+
+/* 倒计时：数字是绝对焦点，进度条用 pine，不用破戒色 */
+.pause-clock {
+  font-size: var(--t-num);
+  font-weight: 700;
+  color: var(--pine);
+  text-align: center;
+  margin: 44rpx 0 24rpx;
+  line-height: 1;
+}
+.pause-track { height: 8rpx; border-radius: 8rpx; background: var(--mist-soft); overflow: hidden; }
+.pause-fill { height: 100%; background: var(--pine); border-radius: 8rpx; }
+.pause-quit {
+  text-align: center;
+  font-size: var(--t-sub);
+  color: var(--sub);
+  margin-top: 40rpx;
+  padding: 16rpx;
+}
+.pause-opt {
+  border: 1rpx solid var(--line);
+  border-radius: var(--rs);
+  padding: 22rpx 24rpx;
+  text-align: center;
+  font-size: var(--t-body);
+  color: var(--ink);
+  margin-top: 24rpx;
+}
+.pause-opt-main { background: var(--pine); border-color: var(--pine); color: #fff; font-weight: 600; margin-top: 40rpx; }

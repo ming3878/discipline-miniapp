@@ -174,6 +174,34 @@ function achievedCount(habit, records, today) {
   return completedPeriods(habit, today).filter(([a, b]) => countInRange(rs, a, b) <= limit).length;
 }
 
+// 最近 n 个已结束周期的破戒次数（单卡趋势图）
+// 直接复用 completedPeriods 的周期边界和 countInRange 的 count 累加口径，
+// 不在页面里另写一套周期算法；进行中周期本来就未被 completedPeriods 纳入。
+function recentPeriodTrend(habit, records, today, n) {
+  const periods = completedPeriods(habit, today).slice(-(n || 7));
+  const rs = recordsOf(habit._id, records);
+  const limit = Number(habit.limit);
+  const data = periods.map(([start, end]) => {
+    const label = habit.periodType === 'month'
+      ? D.monthLabel(start)   // 月：11月
+      : D.shortDate(start);   // 日/周：起始日 11/20
+    const count = countInRange(rs, start, end);
+    return { start, end, label, count, over: count > limit };
+  });
+  // 上限线必须在图内可见，所以最大值至少取到 limit
+  const max = Math.max(limit, 1, ...data.map((d) => d.count));
+  return {
+    data: data.map((d) => Object.assign({}, d, {
+      // 空周期按 0 展示：柱子高度为 0，另用一条细基线表示该周期存在
+      heightPct: Math.round(d.count / max * 100),
+      zero: d.count === 0
+    })),
+    limit,
+    max,
+    limitPct: Math.round(limit / max * 100)
+  };
+}
+
 // 1.6 记录明细：该戒断目标全部记录（倒序）
 function recordList(habitId, records) {
   return recordsOf(habitId, records).slice().sort((a, b) => {
@@ -302,6 +330,7 @@ module.exports = {
   isOverLimit,
   completedPeriods,
   achievedCount,
+  recentPeriodTrend,
   recordList,
   monthCells,
   overallCleanDays,

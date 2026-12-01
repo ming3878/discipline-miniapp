@@ -6,6 +6,16 @@
     <view wx:if="{{total > 0}}" class="hero-sub">{{total}} 个戒断目标正在坚持中</view>
   </view>
 
+  <!-- 暂停一下：冲动来了先等一会儿，不属于任何记录 -->
+  <view hover-class="is-pressed" class="pause-entry" bindtap="openPause">
+    <view class="pe-mark">◌</view>
+    <view class="pe-text">
+      <view class="pe-title">暂停一下</view>
+      <view class="pe-sub">冲动来了？先等十分钟再决定</view>
+    </view>
+    <view class="pe-arrow">›</view>
+  </view>
+
   <!-- 加载中 -->
   <view wx:if="{{loading}}" class="state-hint">加载中…</view>
 
@@ -65,4 +75,39 @@
       </view>
     </view>
   </block>
+
+  <!-- 暂停弹层：倒计时不写库、不算破戒、不计入任何统计 -->
+  <view wx:if="{{pauseOpen}}" class="pause-mask" bindtap="closePause">
+    <view class="pause-panel" catchtap="noop">
+      <!-- 倒计时阶段 -->
+      <block wx:if="{{pauseStage === 'countdown'}}">
+        <view class="pause-panel-title">暂停一下</view>
+        <view class="pause-panel-sub">这十分钟不属于破戒，也不需要理由。</view>
+
+        <!-- 目标选择：只有一个目标时不出现 -->
+        <view wx:if="{{cards.length > 1}}" class="pause-picks">
+          <view
+            wx:for="{{cards}}"
+            wx:key="id"
+            hover-class="is-pressed"
+            class="pause-pick {{pauseHabitId === item.id ? 'pp-on' : ''}}"
+            data-id="{{item.id}}"
+            catchtap="pickPauseHabit"
+          >{{item.icon}} {{item.name}}</view>
+        </view>
+
+        <view class="pause-clock num">{{pauseClock}}</view>
+        <view class="pause-track"><view class="pause-fill" style="width:{{pauseFill}}%"></view></view>
+        <view hover-class="is-pressed" class="pause-quit" bindtap="closePause">现在退出</view>
+      </block>
+
+      <!-- 结束后的反馈：只问想法，不评价 -->
+      <block wx:else>
+        <view class="pause-panel-title">现在还想破戒吗？</view>
+        <view class="pause-panel-sub">只是问问，怎么答都不算数。</view>
+        <view hover-class="is-pressed" class="pause-opt pause-opt-main" bindtap="pauseFeedback">不想了，先继续坚持</view>
+        <view hover-class="is-pressed" class="pause-opt" bindtap="pauseFeedback">还是想，但我再考虑一下</view>
+      </block>
+    </view>
+  </view>
 </view>
