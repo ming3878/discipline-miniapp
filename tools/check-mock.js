@@ -59,8 +59,9 @@ console.log('--- 01 首页 ---');
 const home = screen('01', '01 · 首页', '01b · 暂停一下');
 const [, hm, hd] = T.split('-');
 ok('顶部日期与星期', home.indexOf(`${Number(hm)}月${Number(hd)}日 · 周${D.weekdayLabel(T)}`) > -1);
-ok('首页暂停入口（原型）', home.indexOf('class="pause-entry"') > -1
-  && home.indexOf('暂停一下') > -1 && home.indexOf('冲动来了？先等十分钟再决定') > -1);
+ok('首页暂停入口挂在英雄区行内（原型）', home.indexOf('class="hero-foot"') > -1
+  && home.indexOf('class="pause-entry"') > -1 && home.indexOf('class="pe-dot"') > -1
+  && home.indexOf('暂停一下') > -1);
 const pauseScreen = screen('01b', '01b · 暂停一下', '02 · 破戒记录页');
 ok('暂停弹层只问想法不评价（原型）', pauseScreen.indexOf('这十分钟不属于破戒，也不需要理由。') > -1
   && pauseScreen.indexOf('现在退出') > -1 && pauseScreen.indexOf('›') === -1);
@@ -263,7 +264,8 @@ ok('真机表单文案无「上限次数 X」', !/上限次数\s*X/.test(wxmlCop
 
 // ---------- 新增功能：真机结构 ----------
 const idxJs = fs.readFileSync(path.join(root, 'miniprogram/pages/index/index.js'), 'utf8');
-ok('真机首页暂停入口与弹层', idxWxml.indexOf('class="pause-entry"') > -1
+ok('真机首页暂停入口与弹层', idxWxml.indexOf('class="hero-foot"') > -1
+  && idxWxml.indexOf('class="pause-entry"') > -1
   && idxWxml.indexOf('pauseClock') > -1 && idxWxml.indexOf('pauseFeedback') > -1);
 ok('暂停按时间戳倒计时、不写库', idxJs.indexOf('pauseEndAt - Date.now()') > -1
   && !/DB\.(addCheckin|addHabit)/.test(idxJs.slice(idxJs.indexOf('openPause'))));

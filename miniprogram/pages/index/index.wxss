@@ -5,7 +5,8 @@
 .hero { padding: 18rpx 4rpx 38rpx; }
 .hero .date { font-size: var(--t-sub); color: var(--sub); }
 .hero .greet { font-size: var(--t-num-2); font-weight: 700; letter-spacing: -.02em; margin-top: 8rpx; line-height: 1.25; }
-.hero .hero-sub { font-size: var(--t-sub); color: var(--sub); margin-top: 10rpx; }
+.hero .hero-foot { display: flex; align-items: center; margin-top: 10rpx; }
+.hero .hero-sub { font-size: var(--t-sub); color: var(--sub); }
 
 .state-hint { text-align: center; color: var(--sub); font-size: var(--t-sub); padding: 90rpx 0; }
 
@@ -88,29 +89,26 @@
   border-radius: 20rpx;
 }
 
-/* 暂停一下：低调入口（纸底细边，不用主色抢卡片焦点） */
+/* 暂停一下：挂在「目标数」那一行右侧的小胶囊，不额外占一行高度。
+   纸底细边 + pine 文字：能一眼找到，但不会抢过下方卡片的焦点。 */
 .pause-entry {
+  margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 22rpx;
+  gap: 8rpx;
+  padding: 8rpx 20rpx;
   background: var(--surface);
   border: 1rpx solid var(--line);
-  border-radius: var(--rs);
-  padding: 26rpx 30rpx;
-  margin-bottom: 30rpx;
+  border-radius: 100rpx;
 }
-.pe-mark {
-  width: 68rpx; height: 68rpx; flex-shrink: 0;
+.pe-dot {
+  width: 14rpx; height: 14rpx; flex-shrink: 0;
+  border: 2rpx solid var(--pine);
   border-radius: 50%;
-  background: var(--mist-soft);
-  color: var(--pine);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 40rpx; line-height: 1;
+  box-sizing: border-box;
 }
-.pe-text { flex: 1; min-width: 0; }
-.pe-title { font-size: var(--t-h2); font-weight: 600; color: var(--ink); }
-.pe-sub { font-size: var(--t-cap); color: var(--sub); margin-top: 6rpx; }
-.pe-arrow { font-size: var(--t-h2); color: var(--faint); line-height: 1; }
+.pe-title { font-size: var(--t-cap); font-weight: 600; color: var(--pine); line-height: 1.3; }
 
 /* 暂停弹层 */
 .pause-mask {

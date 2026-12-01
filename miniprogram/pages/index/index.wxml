@@ -3,17 +3,14 @@
   <view class="hero">
     <view class="date num">{{dateLabel}}</view>
     <view class="greet">{{greet}}</view>
-    <view wx:if="{{total > 0}}" class="hero-sub">{{total}} 个戒断目标正在坚持中</view>
-  </view>
-
-  <!-- 暂停一下：冲动来了先等一会儿，不属于任何记录 -->
-  <view hover-class="is-pressed" class="pause-entry" bindtap="openPause">
-    <view class="pe-mark">◌</view>
-    <view class="pe-text">
-      <view class="pe-title">暂停一下</view>
-      <view class="pe-sub">冲动来了？先等十分钟再决定</view>
+    <!-- 目标数那一行右侧挂暂停入口：不额外占一行高度 -->
+    <view class="hero-foot">
+      <view wx:if="{{total > 0}}" class="hero-sub">{{total}} 个戒断目标正在坚持中</view>
+      <view wx:else class="hero-sub"></view>
+      <view hover-class="is-pressed" class="pause-entry" bindtap="openPause">
+        <view class="pe-dot"></view><text class="pe-title">暂停一下</text>
+      </view>
     </view>
-    <view class="pe-arrow">›</view>
   </view>
 
   <!-- 加载中 -->

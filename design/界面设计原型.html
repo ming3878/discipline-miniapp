@@ -84,7 +84,8 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .hero{padding:8px 2px 16px}
 .hero .date{font-size:var(--t-sub);color:var(--sub)}
 .hero h2{font-size:var(--t-num-2);font-weight:700;letter-spacing:-.02em;margin-top:3px}
-.hero .sub{font-size:var(--t-sub);color:var(--sub);margin-top:4px}
+.hero .sub{font-size:var(--t-sub);color:var(--sub)}
+.hero .hero-foot .sub{margin-top:0}
 .habit{border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px;background:var(--surface)}
 .habit-top{display:flex;align-items:flex-start;justify-content:space-between}
 .habit-id{display:flex;align-items:center;gap:10px}
@@ -168,12 +169,10 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .add-dash{border:1.5px dashed var(--sage);border-radius:13px;padding:14px;text-align:center;color:var(--sage-ink);font-size:var(--t-body);font-weight:600;background:var(--sage-soft)}
 
 /* ---------- 暂停一下 ---------- */
-.pause-entry{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:12px}
-.pe-mark{width:29px;height:29px;flex-shrink:0;border-radius:50%;background:var(--mist-soft);color:var(--pine);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
-.pe-text{flex:1;min-width:0}
-.pe-title{font-size:var(--t-h2);font-weight:600;color:var(--ink)}
-.pe-sub{font-size:var(--t-cap);color:var(--sub);margin-top:3px}
-.pe-arrow{font-size:var(--t-h2);color:var(--faint);line-height:1}
+.hero-foot{display:flex;align-items:center;margin-top:4px}
+.pause-entry{margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:3px;padding:3px 8px;background:var(--surface);border:1px solid var(--line);border-radius:100px}
+.pe-dot{width:6px;height:6px;flex-shrink:0;border:1px solid var(--pine);border-radius:50%;box-sizing:border-box}
+.pe-title{font-size:var(--t-cap);font-weight:600;color:var(--pine);line-height:1.3}
 .pause-panel{background:var(--surface);border-radius:14px;padding:20px 17px 17px;text-align:center}
 .pause-panel-title{font-size:var(--t-h);font-weight:700}
 .pause-panel-sub{font-size:var(--t-sub);color:var(--sub);margin-top:6px;line-height:1.5}
@@ -312,13 +311,10 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
           <div class="hero">
             <div class="date num">11月26日 · 周四</div>
             <h2>下午好，稳住。</h2>
-            <div class="sub">3 个戒断目标正在坚持中</div>
-          </div>
-
-          <div class="pause-entry">
-            <div class="pe-mark">◌</div>
-            <div class="pe-text"><div class="pe-title">暂停一下</div><div class="pe-sub">冲动来了？先等十分钟再决定</div></div>
-            <div class="pe-arrow">›</div>
+            <div class="hero-foot">
+              <div class="sub">3 个戒断目标正在坚持中</div>
+              <div class="pause-entry"><span class="pe-dot"></span><span class="pe-title">暂停一下</span></div>
+            </div>
           </div>
 
           <div class="habit">
