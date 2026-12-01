@@ -144,102 +144,115 @@
 }
 .pe-title { font-size: var(--t-body); font-weight: 600; color: var(--pine); line-height: 1.3; }
 
-/* 暂停弹层 */
+/* 暂停弹层（按 design 里的弹窗原型复刻：圆角方块图标 + 居中三行 + 实心主按钮 + 分隔线脚注） */
 .pause-mask {
   position: fixed; left: 0; right: 0; top: 0; bottom: 0;
-  background: rgba(31, 42, 38, .5);
+  background: rgba(31, 42, 38, .46);
   z-index: 100;
   display: flex; align-items: center; justify-content: center;
-}
-.pause-panel {
-  width: 83%;
-  background: var(--surface);
-  border-radius: 36rpx;
-  padding: 32rpx 56rpx 35rpx;
+  padding: 47rpx;
   box-sizing: border-box;
 }
+.pause-panel {
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 54rpx 47rpx 42rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
 
-/* 顶部秒表图标：表冠 + 表盘（指针同入口时钟） */
-.pause-badge { display: flex; flex-direction: column; align-items: center; }
+/* 图标：sage-soft 圆角方块里一枚秒表；计时中整块转 indigo，和「今天」的蓝色语义一致 */
+.pause-icon {
+  width: 99rpx; height: 99rpx;
+  margin: 0 auto 28rpx;
+  border-radius: 31rpx;
+  background: var(--sage-soft);
+  display: flex; align-items: center; justify-content: center;
+}
+.pause-glyph { position: relative; width: 52rpx; height: 62rpx; }
 .pi-crown {
-  width: 18rpx; height: 8rpx;
+  position: absolute; top: 0; left: 50%;
+  margin-left: -13rpx;
+  width: 26rpx; height: 5rpx;
   background: var(--pine);
-  border-radius: 4rpx 4rpx 0 0;
+  border-radius: 3rpx;
+}
+.pi-stem {
+  position: absolute; top: 5rpx; left: 50%;
+  margin-left: -2rpx;
+  width: 4rpx; height: 6rpx;
+  background: var(--pine);
 }
 .pi-face {
-  position: relative;
-  width: 84rpx; height: 84rpx;
-  margin-top: 2rpx;
+  position: absolute; bottom: 0; left: 0;
+  width: 52rpx; height: 52rpx;
   border: 4rpx solid var(--pine);
   border-radius: 50%;
   box-sizing: border-box;
 }
+/* 两根指针：分针竖直向上，时针指向 4 点（和原型的表盘一致） */
 .pi-face::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 50%;
+  left: 50%; bottom: 50%;
   margin-left: -2rpx;
-  width: 4rpx;
-  height: 30%;
+  width: 4rpx; height: 30%;
   background: var(--pine);
-  border-radius: 4rpx;
+  border-radius: 3rpx;
 }
 .pi-face::after {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 50%; left: 50%;
   margin-top: -2rpx;
-  height: 4rpx;
-  width: 30%;
+  height: 4rpx; width: 30%;
   background: var(--pine);
-  border-radius: 4rpx;
+  border-radius: 3rpx;
   transform-origin: 0 50%;
   transform: rotate(40deg);
 }
+.pi-running { background: var(--indigo-soft); }
+.pi-running .pi-crown,
+.pi-running .pi-stem,
+.pi-running .pi-face::before,
+.pi-running .pi-face::after { background: var(--indigo); }
+.pi-running .pi-face { border-color: var(--indigo); }
 
-.pause-panel-title { font-size: var(--t-h2); font-weight: 700; text-align: center; letter-spacing: -.02em; margin-top: 40rpx; }
-.pause-panel-sub { font-size: var(--t-sub); color: var(--sub); text-align: center; margin-top: 16rpx; line-height: 1.5; }
+.pause-title { font-size: var(--t-h); font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.pause-desc { font-size: var(--t-sub); color: var(--sub); margin-top: 12rpx; line-height: 1.7; }
 
-/* 目标选择：横向可换行的小胶囊（仅多目标时出现） */
-.pause-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12rpx; margin-top: 26rpx; }
-.pause-pick {
-  font-size: var(--t-cap);
-  color: var(--sub);
-  padding: 10rpx 20rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 100rpx;
-}
-.pause-pick.pp-on { border-color: var(--pine); color: var(--pine); background: var(--paper); font-weight: 600; }
-
-/* 倒计时：数字是绝对焦点 */
+/* 倒计时数字是整块绝对焦点 */
 .pause-clock {
   font-size: var(--t-num);
   font-weight: 700;
   color: var(--pine);
-  text-align: center;
-  margin-top: 30rpx;
-  line-height: 1;
-  letter-spacing: -.03em;
+  margin-top: 45rpx;
+  line-height: 1.15;
+  letter-spacing: -.035em;
 }
-.pause-hint { font-size: var(--t-sub); color: var(--sub); text-align: center; margin-top: 14rpx; }
+.pause-label { font-size: var(--t-sub); color: var(--sub); margin-top: 10rpx; }
 
-/* 按钮：主按钮实心 pine，次按钮纯文字，不用第二套边框色 */
-.pause-btn {
-  text-align: center;
+/* 主按钮实心 pine，次按钮纯文字：只有一处高饱和，视线不会被分走 */
+.pause-primary {
+  margin-top: 47rpx;
+  background: var(--pine);
+  color: #fff;
   font-size: var(--t-body);
-  border-radius: 24rpx;
-  padding: 20rpx 0;
+  font-weight: 600;
+  padding: 31rpx 33rpx;
+  border-radius: var(--rs);
 }
-.pause-btn-main { background: var(--pine); color: #fff; font-weight: 600; margin-top: 48rpx; }
-.pause-btn-main.pause-btn-top { margin-top: 44rpx; }
-.pause-btn-ghost { color: var(--sub); padding: 22rpx 0; margin-top: 22rpx; }
-.pause-foot {
+.pause-secondary {
+  color: var(--sub);
+  font-size: var(--t-sub);
+  padding: 28rpx 38rpx 12rpx;
+}
+.pause-note {
+  border-top: 1rpx solid var(--line);
+  margin-top: 33rpx;
+  padding-top: 28rpx;
   font-size: var(--t-cap);
   color: var(--sub);
-  text-align: center;
-  border-top: 1rpx solid var(--line);
-  margin-top: 28rpx;
-  padding-top: 22rpx;
+  line-height: 1.7;
 }

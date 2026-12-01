@@ -193,8 +193,8 @@ function recentPeriodTrend(habit, records, today, n) {
       : (start === end ? D.shortDate(start) : `${D.shortDate(start)}–${D.shortDate(end)}`);
     return { start, end, label, range, count, over: count > limit };
   });
-  // 上限线必须在图内可见，所以最大值至少取到 limit
-  const max = Math.max(limit, 1, ...data.map((d) => d.count));
+  // 不画上限线之后，纵轴直接取实际次数的峰值：柱子才能撑满绘图区，高矮一眼可比
+  const max = Math.max(1, ...data.map((d) => d.count));
   return {
     data: data.map((d) => Object.assign({}, d, {
       // 空周期按 0 展示：柱子高度为 0，另用一条细基线表示该周期存在
@@ -202,8 +202,7 @@ function recentPeriodTrend(habit, records, today, n) {
       zero: d.count === 0
     })),
     limit,
-    max,
-    limitPct: Math.round(limit / max * 100)
+    max
   };
 }
 

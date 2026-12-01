@@ -67,10 +67,18 @@ ok('暂停准备态：先看时长再开始，文案不评价（原型）', paus
   && pauseScreen.indexOf('不用急着做决定，给自己一点时间。') > -1
   && pauseScreen.indexOf('10:00') > -1 && pauseScreen.indexOf('给自己 10 分钟') > -1
   && pauseScreen.indexOf('开始暂停') > -1 && pauseScreen.indexOf('暂时不用') > -1
-  && pauseScreen.indexOf('›') === -1);
-const pauseRun = screen('01c', '01c · 暂停一下', '02 · 破戒记录页');
-ok('暂停倒计时态：可随时退出（原型）', pauseRun.indexOf('现在退出') > -1
-  && pauseRun.indexOf('还剩') > -1 && pauseRun.indexOf('class="pause-fill"') === -1);
+  && pauseScreen.indexOf('这不是打卡，只是给自己一点缓冲。') > -1
+  && pauseScreen.indexOf('class="pause-icon"') > -1 && pauseScreen.indexOf('›') === -1);
+const pauseRun = screen('01c', '01c · 暂停一下', '01d · 暂停一下');
+ok('暂停进行态：图标转靛蓝、按钮变「结束暂停」（原型）', pauseRun.indexOf('pause-panel running') > -1
+  && pauseRun.indexOf('正在暂停') > -1 && pauseRun.indexOf('暂停中…') > -1
+  && pauseRun.indexOf('结束暂停') > -1 && pauseRun.indexOf('class="pause-fill"') === -1);
+const pauseDone = screen('01d', '01d · 暂停一下', '02 · 破戒记录页');
+ok('暂停结束态：不打分，只给下一步（原型）', pauseDone.indexOf('这 10 分钟，已经留给自己了。') > -1
+  && pauseDone.indexOf('00:00') > -1 && pauseDone.indexOf('缓冲时间结束') > -1
+  && pauseDone.indexOf('再暂停 10 分钟') > -1 && pauseDone.indexOf('回到首页') > -1
+  && pauseDone.indexOf('不需要给这段时间打分，接下来由你决定。') > -1
+  && pauseDone.indexOf('现在还想破戒吗') === -1);
 const cards = home.split('<div class="habit"').slice(1);
 eq('卡片数量', cards.length, habits.length);
 habits.forEach((h, i) => {
@@ -123,7 +131,11 @@ ok('趋势图详情行展示所选周期的时间（原型）',
 const deckDetail = d04.match(/<span class="trend-detail-count num[^"]*">(\d+) 次<\/span>/);
 eq('趋势图详情行次数与所选周期一致', deckDetail ? deckDetail[1] : null, String(deckPick.count));
 ok('趋势图不再把次数压在柱底（原型）', d04.indexOf('trend-num') === -1);
-ok('趋势图上限虚线位置（原型）', d04.indexOf(`class="trend-limit" style="bottom:${deck.limitPct}%`) > -1);
+// 上限虚线已删：图上只留柱子，不再有 limit 参考线
+ok('趋势图已无上限虚线（原型）', d04.indexOf('trend-limit') === -1 && d04.indexOf('上限') === -1);
+// 纵轴改为按实际次数峰值：最大值那根柱子撑满绘图区
+ok('趋势图柱高按峰值归一（原型）',
+  (d04.match(/style="height:100%"/g) || []).length === deck.data.filter((d) => d.count === deck.max).length);
 ok('空周期用零基线（原型）', (d04.match(/class="trend-zero"/g) || []).length === deck.data.filter((d) => d.zero).length);
 
 const month = T.slice(0, 7);
@@ -278,15 +290,21 @@ ok('真机表单文案无「上限次数 X」', !/上限次数\s*X/.test(wxmlCop
 const idxJs = fs.readFileSync(path.join(root, 'miniprogram/pages/index/index.js'), 'utf8');
 ok('真机首页暂停入口与弹层', idxWxml.indexOf('class="hero-row"') > -1
   && idxWxml.indexOf('class="pause-entry"') > -1 && idxWxml.indexOf('class="pe-clock"') > -1
-  && idxWxml.indexOf('pauseClock') > -1 && idxWxml.indexOf('pauseFeedback') > -1
+  && idxWxml.indexOf('pauseClock') > -1 && idxWxml.indexOf('pause-primary') > -1
   && idxWxml.indexOf('startPauseTap') > -1);
+// 三态文案集中在 JS 的 pauseCopy()，WXML 只有一套结构
+ok('真机暂停三态文案与原型一致', ['不用急着做决定，给自己一点时间。', '先把注意力放回当下，不必马上做决定。',
+  '已经留给自己了', '缓冲时间结束', '再暂停', '回到首页', '不需要给这段时间打分，接下来由你决定。',
+  '这不是打卡，只是给自己一点缓冲。'].filter((t) => idxJs.indexOf(t) === -1).length === 0);
+ok('进行中点遮罩不关闭（只留一个出口）', idxJs.indexOf('tapPauseMask') > -1
+  && idxJs.indexOf("pauseStage === 'running') return") > -1);
 ok('暂停按时间戳倒计时、不写库', idxJs.indexOf('pauseEndAt - Date.now()') > -1
   && !/DB\.(addCheckin|addHabit)/.test(idxJs.slice(idxJs.indexOf('openPause'))));
 
 const dsWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.wxml'), 'utf8');
 const dsJs = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
-ok('真机单卡页趋势图结构', dsWxml.indexOf('trend-limit') > -1
-  && dsWxml.indexOf('trend.data') > -1 && dsWxml.indexOf('trend-zero') > -1);
+ok('真机单卡页趋势图结构（无上限虚线）', dsWxml.indexOf('trend.data') > -1
+  && dsWxml.indexOf('trend-zero') > -1 && dsWxml.indexOf('trend-limit') === -1);
 // 次数改由详情行承载：点柱子切换，不再压在柱底
 ok('真机趋势图点柱子看详情', dsWxml.indexOf('bindtap="pickTrend"') > -1
   && dsWxml.indexOf('trend-detail-range') > -1 && dsWxml.indexOf('trend.pick') > -1

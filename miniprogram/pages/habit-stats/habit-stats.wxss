@@ -132,14 +132,6 @@
 }
 .trend-body { width: 100%; box-sizing: border-box; }
 .trend-plot { position: relative; height: 240rpx; }
-.trend-limit {
-  position: absolute;
-  left: 0; right: 0;
-  height: 0;
-  border-top: 2rpx dashed var(--sub);
-  z-index: 2;
-  pointer-events: none;
-}
 /* 必须 stretch：flex-end 会让列按内容收缩，柱子的百分比高度就失去基准 */
 .trend-bars { position: absolute; inset: 0; display: flex; align-items: stretch; }
 .trend-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }

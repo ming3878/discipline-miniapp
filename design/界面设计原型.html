@@ -177,28 +177,29 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .pe-clock::after{content:"";position:absolute;top:50%;left:50%;margin-top:-.75px;height:1.5px;width:30%;background:var(--pine);border-radius:2px;transform-origin:0 50%;transform:rotate(40deg)}
 .pe-title{font-size:var(--t-body);font-weight:600;color:var(--pine);line-height:1.3}
 
-.pause-panel{background:var(--surface);border-radius:15px;padding:14px 24px 15px;text-align:center}
-.pause-badge{display:flex;flex-direction:column;align-items:center}
-.pi-crown{width:8px;height:4px;background:var(--pine);border-radius:2px 2px 0 0}
-.pi-face{position:relative;width:36px;height:36px;margin-top:1px;border:2px solid var(--pine);border-radius:50%;box-sizing:border-box}
-.pi-face::before{content:"";position:absolute;left:50%;bottom:50%;margin-left:-1px;width:2px;height:30%;background:var(--pine);border-radius:2px}
-.pi-face::after{content:"";position:absolute;top:50%;left:50%;margin-top:-1px;height:2px;width:30%;background:var(--pine);border-radius:2px;transform-origin:0 50%;transform:rotate(40deg)}
-.pause-panel-title{font-size:var(--t-h2);font-weight:700;margin-top:17px}
-.pause-panel-sub{font-size:var(--t-sub);color:var(--sub);margin-top:7px;line-height:1.5}
-.pause-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:11px}
-.pause-pick{font-size:var(--t-cap);color:var(--sub);padding:4px 8px;border:1px solid var(--line);border-radius:100px}
-.pause-pick.pp-on{border-color:var(--pine);color:var(--pine);background:var(--paper);font-weight:600}
-.pause-clock{font-size:var(--t-num);font-weight:700;color:var(--pine);margin-top:13px;line-height:1;letter-spacing:-.03em}
-.pause-hint{font-size:var(--t-sub);color:var(--sub);margin-top:6px}
-.pause-btn{font-size:var(--t-body);border-radius:10px;padding:8px 0}
-.pause-btn-main{background:var(--pine);color:#fff;font-weight:600;margin-top:20px}
-.pause-btn-ghost{color:var(--sub);padding:9px 0;margin-top:9px}
-.pause-foot{font-size:var(--t-cap);color:var(--sub);border-top:1px solid var(--line);margin-top:12px;padding-top:9px}
+/* 弹层：圆角方块图标 + 居中三行 + 实心主按钮 + 分隔线脚注 */
+.pause-panel{background:var(--surface);border-radius:var(--r);padding:23px 20px 18px;text-align:center;box-shadow:0 16px 44px rgba(31,42,38,.16)}
+.pause-icon{width:42px;height:42px;margin:0 auto 12px;border-radius:13px;background:var(--sage-soft);display:flex;align-items:center;justify-content:center}
+.pause-glyph{position:relative;width:22px;height:26px}
+.pi-crown{position:absolute;top:0;left:50%;margin-left:-5.5px;width:11px;height:2px;background:var(--pine);border-radius:1px}
+.pi-stem{position:absolute;top:2px;left:50%;margin-left:-1px;width:2px;height:3px;background:var(--pine)}
+.pi-face{position:absolute;bottom:0;left:0;width:22px;height:22px;border:1.7px solid var(--pine);border-radius:50%;box-sizing:border-box}
+.pi-face::before{content:"";position:absolute;left:50%;bottom:50%;margin-left:-.85px;width:1.7px;height:30%;background:var(--pine);border-radius:1px}
+.pi-face::after{content:"";position:absolute;top:50%;left:50%;margin-top:-.85px;height:1.7px;width:30%;background:var(--pine);border-radius:1px;transform-origin:0 50%;transform:rotate(40deg)}
+.pause-panel.running .pause-icon{background:var(--indigo-soft)}
+.pause-panel.running .pi-crown,.pause-panel.running .pi-stem,.pause-panel.running .pi-face::before,.pause-panel.running .pi-face::after{background:var(--indigo)}
+.pause-panel.running .pi-face{border-color:var(--indigo)}
+.pause-title{font-size:var(--t-h);font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.pause-desc{font-size:var(--t-sub);color:var(--sub);margin-top:5px;line-height:1.7}
+.pause-clock{font-size:var(--t-num);font-weight:700;color:var(--pine);margin-top:19px;line-height:1.15;letter-spacing:-.035em}
+.pause-label{font-size:var(--t-sub);color:var(--sub);margin-top:4px}
+.pause-primary{background:var(--pine);color:#fff;font-size:var(--t-body);font-weight:600;padding:13px 14px;border-radius:var(--rs);margin-top:20px}
+.pause-secondary{color:var(--sub);font-size:var(--t-sub);padding:12px 16px 5px}
+.pause-note{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:var(--t-cap);color:var(--sub);line-height:1.7}
 
 /* ---------- 近 7 周期趋势 ---------- */
 .trend-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px}
 .trend-plot{position:relative;height:102px}
-.trend-limit{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--sub);z-index:2}
 .trend-bars{position:absolute;inset:0;display:flex;align-items:stretch}
 .trend-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .trend-bar-wrap{width:100%;flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center}
@@ -390,48 +391,73 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
       </div></div>
     </div>
 
-    <!-- ========== 1b 暂停一下 · 准备 ========== -->
+    <!-- ========== 01b · 暂停一下（准备） ========== -->
     <div class="screen-block">
       <div class="screen-label">01b · 暂停一下（准备）</div>
-      <div class="screen-desc">先看清是 10 分钟，按「开始暂停」才计时；不写库、不算破戒</div>
+      <div class="screen-desc">按「开始暂停」才计时；不写库、不算破戒</div>
       <div class="phone"><div class="notch"></div><div class="screen">
         <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
         <div class="body" style="padding-top:2px">
           <div class="hero"><div class="date num">11月26日 · 周四</div><h2>下午好，稳住。</h2><div class="sub">3 个戒断目标正在坚持中</div></div>
         </div>
-        <div style="position:absolute;inset:0;background:rgba(31,42,38,.5);display:flex;align-items:center;justify-content:center;padding:16px">
+        <div style="position:absolute;inset:0;background:rgba(31,42,38,.46);display:flex;align-items:center;justify-content:center;padding:20px">
           <div class="pause-panel" style="width:100%">
-            <div class="pause-badge"><div class="pi-crown"></div><div class="pi-face"></div></div>
-            <div class="pause-panel-title">先暂停一下</div>
-            <div class="pause-panel-sub">不用急着做决定，给自己一点时间。</div>
+            <div class="pause-icon"><div class="pause-glyph"><div class="pi-crown"></div><div class="pi-stem"></div><div class="pi-face"></div></div></div>
+            <div class="pause-title">先暂停一下</div>
+            <div class="pause-desc">不用急着做决定，给自己一点时间。</div>
             <div class="pause-clock num">10:00</div>
-            <div class="pause-hint">给自己 10 分钟</div>
-            <div class="pause-btn pause-btn-main">开始暂停</div>
-            <div class="pause-btn pause-btn-ghost">暂时不用</div>
-            <div class="pause-foot">这不是打卡，只是给自己一点缓冲。</div>
+            <div class="pause-label">给自己 10 分钟</div>
+            <div class="pause-primary">开始暂停</div>
+            <div class="pause-secondary">暂时不用</div>
+            <div class="pause-note">这不是打卡，只是给自己一点缓冲。</div>
           </div>
         </div>
       </div></div>
     </div>
 
-    <!-- ========== 1c 暂停一下 · 倒计时 ========== -->
+    <!-- ========== 01c · 暂停一下（进行中） ========== -->
     <div class="screen-block">
-      <div class="screen-label">01c · 暂停一下（倒计时）</div>
-      <div class="screen-desc">不画进度条，用一句话给进度感；随时可退出</div>
+      <div class="screen-label">01c · 暂停一下（进行中）</div>
+      <div class="screen-desc">图标转靛蓝、按钮变「结束暂停」；点遮罩不关，只留一个出口</div>
       <div class="phone"><div class="notch"></div><div class="screen">
         <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
         <div class="body" style="padding-top:2px">
           <div class="hero"><div class="date num">11月26日 · 周四</div><h2>下午好，稳住。</h2><div class="sub">3 个戒断目标正在坚持中</div></div>
         </div>
-        <div style="position:absolute;inset:0;background:rgba(31,42,38,.5);display:flex;align-items:center;justify-content:center;padding:16px">
-          <div class="pause-panel" style="width:100%">
-            <div class="pause-badge"><div class="pi-crown"></div><div class="pi-face"></div></div>
-            <div class="pause-panel-title">先暂停一下</div>
-            <div class="pause-panel-sub">不用急着做决定，给自己一点时间。</div>
+        <div style="position:absolute;inset:0;background:rgba(31,42,38,.46);display:flex;align-items:center;justify-content:center;padding:20px">
+          <div class="pause-panel running" style="width:100%">
+            <div class="pause-icon"><div class="pause-glyph"><div class="pi-crown"></div><div class="pi-stem"></div><div class="pi-face"></div></div></div>
+            <div class="pause-title">先暂停一下</div>
+            <div class="pause-desc">先把注意力放回当下，不必马上做决定。</div>
             <div class="pause-clock num">07:18</div>
-            <div class="pause-hint">还剩 7 分 18 秒</div>
-            <div class="pause-btn pause-btn-ghost">现在退出</div>
-            <div class="pause-foot">这不是打卡，只是给自己一点缓冲。</div>
+            <div class="pause-label">正在暂停</div>
+            <div class="pause-primary">暂停中…</div>
+            <div class="pause-secondary">结束暂停</div>
+            <div class="pause-note">这不是打卡，只是给自己一点缓冲。</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ========== 01d · 暂停一下（结束） ========== -->
+    <div class="screen-block">
+      <div class="screen-label">01d · 暂停一下（结束）</div>
+      <div class="screen-desc">不对这段时间打分，只给下一步选择</div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
+        <div class="body" style="padding-top:2px">
+          <div class="hero"><div class="date num">11月26日 · 周四</div><h2>下午好，稳住。</h2><div class="sub">3 个戒断目标正在坚持中</div></div>
+        </div>
+        <div style="position:absolute;inset:0;background:rgba(31,42,38,.46);display:flex;align-items:center;justify-content:center;padding:20px">
+          <div class="pause-panel" style="width:100%">
+            <div class="pause-icon"><div class="pause-glyph"><div class="pi-crown"></div><div class="pi-stem"></div><div class="pi-face"></div></div></div>
+            <div class="pause-title">先暂停一下</div>
+            <div class="pause-desc">这 10 分钟，已经留给自己了。</div>
+            <div class="pause-clock num">00:00</div>
+            <div class="pause-label">缓冲时间结束</div>
+            <div class="pause-primary">再暂停 10 分钟</div>
+            <div class="pause-secondary">回到首页</div>
+            <div class="pause-note">不需要给这段时间打分，接下来由你决定。</div>
           </div>
         </div>
       </div></div>
@@ -575,10 +601,9 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
           <div class="trend-card">
             <div class="trend-body">
               <div class="trend-plot">
-                <div class="trend-limit" style="bottom:100%"></div>
                 <div class="trend-bars">
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:67%"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:33%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:100%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:50%"></div></div></div>
                   <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
                   <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
                   <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>

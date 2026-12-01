@@ -58,12 +58,14 @@ ok('周：空周期按 0 展示且标记 zero', () => {
   assert.strictEqual(t.data[2].zero, true);
 });
 
-ok('周：超限标记与虚线位置（limit=2, max=3 → 67%）', () => {
+ok('周：超限标记与峰值归一（limit=2，峰值 3 → 最高柱 100%）', () => {
   const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
   assert.strictEqual(t.data[1].over, true);      // 3 > 2
   assert.strictEqual(t.data[3].over, false);     // 0 <= 2
   assert.strictEqual(t.limit, 2);
-  assert.strictEqual(t.limitPct, 67);
+  assert.strictEqual(t.max, 3);                  // 纵轴取实际次数峰值，不再跟着 limit 走
+  assert.strictEqual(t.data[1].heightPct, 100);
+  assert.strictEqual(t.limitPct, undefined);     // 上限虚线已删，不再输出位置
 });
 
 ok('周：等于上限算达成（over=false）', () => {
@@ -110,7 +112,7 @@ ok('改上限后按新 limit 重算（limit 3→5，超限取消）', () => {
   const t = S.recentPeriodTrend(changed, monthRecs, T, 7);
   assert.strictEqual(t.limit, 5);
   assert.strictEqual(t.data[2].over, false);
-  assert.strictEqual(t.limitPct, 100); // max 提到 5，虚线仍在图内
+  assert.strictEqual(t.max, 4);   // 峰值仍是 4，柱高不因改上限而变形
 });
 
 ok('删除记录后图表同步更新（去掉 8 月那条 → 归零）', () => {
@@ -118,14 +120,15 @@ ok('删除记录后图表同步更新（去掉 8 月那条 → 归零）', () =>
   const t = S.recentPeriodTrend(monthHabit, left, T, 7);
   assert.strictEqual(t.data[2].count, 0);
   assert.strictEqual(t.data[2].zero, true);
-  assert.strictEqual(t.max, 3); // 上限仍在，虚线不越界
+  assert.strictEqual(t.max, 1); // 峰值只剩 1，柱高重新归一
 });
 
-ok('无任何记录：全 0、不报错、虚线按上限定位', () => {
+ok('无任何记录：全 0、不报错、不出现除零', () => {
   const t = S.recentPeriodTrend(monthHabit, [], T, 7);
   assert.strictEqual(t.data.length, 5);
   assert.ok(t.data.every((d) => d.zero && d.count === 0));
-  assert.strictEqual(t.limitPct, 100);
+  assert.strictEqual(t.max, 1);                       // 兜底为 1，避免除以 0
+  assert.ok(t.data.every((d) => d.heightPct === 0));  // 全零 → 全是零基线
 });
 
 ok('起点就是今天：无已结束周期，返回空数组', () => {
@@ -224,34 +227,38 @@ function withCards(p) {
   return p;
 }
 
-ok('openPause：只到准备态，默认选中第一个目标，显示 10:00', () => {
+ok('openPause：只到准备态，显示 10:00 与「开始暂停」', () => {
   const p = withCards(makePage());
   p.openPause();
   assert.strictEqual(p.data.pauseOpen, true);
   assert.strictEqual(p.data.pauseStage, 'idle');
-  assert.strictEqual(p.data.pauseHabitId, 'a');
   assert.strictEqual(p.data.pauseClock, '10:00');
   assert.strictEqual(p.data.pauseTotal, 600);
   assert.strictEqual(p.data.pauseEndAt, 0); // 还没开始计时
+  assert.strictEqual(p.data.pauseLabel, '给自己 10 分钟');
+  assert.strictEqual(p.data.pausePrimary, '开始暂停');
+  assert.strictEqual(p.data.pauseSecondary, '暂时不用');
 });
 
-ok('按「开始暂停」才进入倒计时', () => {
+ok('按「开始暂停」才进入计时，文案切到进行中', () => {
   const p = withCards(makePage());
   p.openPause();
   assert.strictEqual(p.data.pauseEndAt, 0);
   p.startPauseTap();
-  assert.strictEqual(p.data.pauseStage, 'countdown');
+  assert.strictEqual(p.data.pauseStage, 'running');
   assert.ok(p.data.pauseEndAt > Date.now());
-  assert.strictEqual(p.data.pauseHint, '还剩 10 分 0 秒');
+  assert.strictEqual(p.data.pauseLabel, '正在暂停');
+  assert.strictEqual(p.data.pausePrimary, '暂停中…');
+  assert.strictEqual(p.data.pauseSecondary, '结束暂停');
+  assert.strictEqual(p.data.pauseDesc, '先把注意力放回当下，不必马上做决定。');
 });
 
-ok('换目标不重置倒计时', () => {
+ok('进行中重复点「暂停中…」不会重置倒计时', () => {
   const p = withCards(makePage());
   p.openPause();
   p.startPauseTap();
   const endAt = p.data.pauseEndAt;
-  p.pickPauseHabit({ currentTarget: { dataset: { id: 'b' } } });
-  assert.strictEqual(p.data.pauseHabitId, 'b');
+  p.startPauseTap();
   assert.strictEqual(p.data.pauseEndAt, endAt);
 });
 
@@ -264,23 +271,40 @@ ok('倒计时按时间戳推进（后台回来不错乱）', () => {
   try {
     p.syncPause();
     assert.strictEqual(p.data.pauseClock, '01:30');
-    assert.strictEqual(p.data.pauseHint, '还剩 1 分 30 秒');
     assert.strictEqual(p.data.pauseLeft, 90);
   } finally {
     Date.now = realNow;
   }
 });
 
-ok('倒计时归零切到询问阶段，显示两选项', () => {
+ok('归零切到结束态：不打分，给「再暂停 / 回到首页」', () => {
   const p = withCards(makePage());
   p.openPause();
   p.startPauseTap();
   const realNow = Date.now;
   Date.now = () => p.data.pauseEndAt + 1000;
   try { p.syncPause(); } finally { Date.now = realNow; }
-  assert.strictEqual(p.data.pauseStage, 'ask');
+  assert.strictEqual(p.data.pauseStage, 'done');
   assert.strictEqual(p.data.pauseClock, '00:00');
-  assert.strictEqual(p.data.pauseHint, '');
+  assert.strictEqual(p.data.pauseLabel, '缓冲时间结束');
+  assert.strictEqual(p.data.pausePrimary, '再暂停 10 分钟');
+  assert.strictEqual(p.data.pauseSecondary, '回到首页');
+  assert.strictEqual(p.data.pauseDesc, '这 10 分钟，已经留给自己了。');
+});
+
+ok('结束态点「再暂停」重新从 10:00 开始', () => {
+  const p = withCards(makePage());
+  p.openPause();
+  p.startPauseTap();
+  const realNow = Date.now;
+  Date.now = () => p.data.pauseEndAt + 1000;
+  try { p.syncPause(); } finally { Date.now = realNow; }
+  mockTimer.cleared = false;
+  p.startPauseTap();
+  assert.strictEqual(p.data.pauseStage, 'running');
+  assert.strictEqual(p.data.pauseClock, '10:00');
+  assert.strictEqual(p.data.pauseLeft, 600);
+  assert.ok(p.data.pauseEndAt > Date.now());
 });
 
 ok('提前退出：关闭弹层、清定时器、不写任何记录', () => {
@@ -291,16 +315,26 @@ ok('提前退出：关闭弹层、清定时器、不写任何记录', () => {
   p.closePause();
   assert.strictEqual(p.data.pauseOpen, false);
   assert.strictEqual(mockTimer.cleared, true);
-  assert.strictEqual(typeof p.data.pauseClock, 'string');
 });
 
 ok('准备态直接关掉不启动计时', () => {
   const p = withCards(makePage());
   p.openPause();
-  mockTimer.cleared = false;
   p.closePause();
   assert.strictEqual(p.data.pauseOpen, false);
   assert.strictEqual(p.data.pauseEndAt, 0); // 从未开始
+});
+
+ok('进行中点遮罩不关闭（只留「结束暂停」一个出口）', () => {
+  const p = withCards(makePage());
+  p.openPause();
+  p.startPauseTap();
+  p.tapPauseMask();
+  assert.strictEqual(p.data.pauseOpen, true);
+  p.closePause();
+  p.openPause();
+  p.tapPauseMask();
+  assert.strictEqual(p.data.pauseOpen, false); // 准备态点遮罩可以关
 });
 
 ok('切后台回来重新挂上定时器（数字不停住）', () => {
@@ -315,14 +349,10 @@ ok('切后台回来重新挂上定时器（数字不停住）', () => {
   assert.ok(p._pauseTimer, '回前台应重新挂上定时器');
 });
 
-ok('反馈后关闭，不新增 checkins 字段', () => {
-  const p = withCards(makePage());
-  p.openPause();
-  p.startPauseTap();
-  p.pauseFeedback();
-  assert.strictEqual(p.data.pauseOpen, false);
+ok('暂停全程不碰数据库', () => {
   const js = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.js'), 'utf8');
-  assert.ok(!/addCheckin|DB\.add/.test(js.slice(js.indexOf('openPause'))));
+  const body = js.slice(js.indexOf('// ---------- 暂停一下'));
+  assert.ok(!/addCheckin|addHabit|DB\./.test(body));
 });
 
 ok('暂停相关文案无考核意味', () => {

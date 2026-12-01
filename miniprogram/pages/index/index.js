@@ -3,6 +3,9 @@ const DB = require('../../utils/db.js');
 const S = require('../../utils/stats.js');
 const D = require('../../utils/date.js');
 
+// 暂停时长（分钟）：文案和计时都以它为准，改一处即可
+const PAUSE_MIN = 10;
+
 Page({
   data: {
     loading: true,
@@ -13,14 +16,18 @@ Page({
     cards: [],
     // 暂停一下：纯本地倒计时，不写库、不进任何统计
     pauseOpen: false,
-    pauseStage: 'idle',        // idle（未开始） / countdown / ask
-    pauseHabitId: '',
-    pauseMinutes: 10,
-    pauseTotal: 600,
-    pauseLeft: 600,
+    pauseStage: 'idle',        // idle（未开始） / running（倒计时中） / done（结束）
+    pauseMinutes: PAUSE_MIN,
+    pauseTotal: PAUSE_MIN * 60,
+    pauseLeft: PAUSE_MIN * 60,
     pauseClock: '10:00',
-    pauseHint: '',
-    pauseEndAt: 0
+    pauseEndAt: 0,
+    // 三态文案由 pauseCopy() 统一生成，WXML 只负责渲染
+    pauseDesc: '',
+    pauseLabel: '',
+    pausePrimary: '',
+    pauseSecondary: '',
+    pauseNote: ''
   },
 
   onLoad() {
@@ -53,10 +60,10 @@ Page({
     // 跨零点从后台切回时重新取当天日期并刷新
     this.loadData();
     // 后台/锁屏回来按结束时间戳重算，不依赖 setInterval 是否在后台跑过
-    if (this.data.pauseOpen && this.data.pauseStage === 'countdown') {
+    if (this.data.pauseOpen && this.data.pauseStage === 'running') {
       this.syncPause();
       // onHide 已经把定时器清掉了，回到前台得重新挂上，否则数字停住不再走动
-      if (this.data.pauseStage === 'countdown' && !this._pauseTimer) {
+      if (this.data.pauseStage === 'running' && !this._pauseTimer) {
         this._pauseTimer = setInterval(() => this.syncPause(), 1000);
       }
     }
@@ -122,57 +129,68 @@ Page({
     return `${mm < 10 ? '0' : ''}${mm}:${ss < 10 ? '0' : ''}${ss}`;
   },
 
+  // 三态文案：准备 / 进行中 / 结束。全程不评价，不用成功失败这类考核词
+  pauseCopy(stage) {
+    if (stage === 'running') {
+      return {
+        pauseDesc: '先把注意力放回当下，不必马上做决定。',
+        pauseLabel: '正在暂停',
+        pausePrimary: '暂停中…',
+        pauseSecondary: '结束暂停',
+        pauseNote: '这不是打卡，只是给自己一点缓冲。'
+      };
+    }
+    if (stage === 'done') {
+      return {
+        pauseDesc: `这 ${PAUSE_MIN} 分钟，已经留给自己了。`,
+        pauseLabel: '缓冲时间结束',
+        pausePrimary: `再暂停 ${PAUSE_MIN} 分钟`,
+        pauseSecondary: '回到首页',
+        pauseNote: '不需要给这段时间打分，接下来由你决定。'
+      };
+    }
+    return {
+      pauseDesc: '不用急着做决定，给自己一点时间。',
+      pauseLabel: `给自己 ${PAUSE_MIN} 分钟`,
+      pausePrimary: '开始暂停',
+      pauseSecondary: '暂时不用',
+      pauseNote: '这不是打卡，只是给自己一点缓冲。'
+    };
+  },
+
   // 打开只到「准备」状态：先看清是 10 分钟，按「开始暂停」才真正计时
   openPause() {
-    const cards = this.data.cards || [];
-    // 默认选中第一个目标；单目标时不再显示选择项
-    const defaultId = cards.length ? cards[0].id : '';
     this.stopPauseTimer();
-    this.setData({
+    const total = PAUSE_MIN * 60;
+    this.setData(Object.assign({
       pauseOpen: true,
       pauseStage: 'idle',
-      pauseHabitId: this.data.pauseHabitId || defaultId,
-      pauseMinutes: 10,
-      pauseTotal: 600,
-      pauseLeft: 600,
-      pauseClock: this.fmtClock(600),
-      pauseHint: '',
+      pauseMinutes: PAUSE_MIN,
+      pauseTotal: total,
+      pauseLeft: total,
+      pauseClock: this.fmtClock(total),
       pauseEndAt: 0
-    });
+    }, this.pauseCopy('idle')));
   },
 
   startPauseTap() {
-    this.startPause(this.data.pauseMinutes || 10);
-  },
-
-  // 选目标只切换高亮，不重置倒计时（避免误触把已等待的时间清零）
-  pickPauseHabit(e) {
-    this.setData({ pauseHabitId: e.currentTarget.dataset.id });
+    // 已经在计时就忽略重复点击；结束后再点是「再暂停一轮」
+    if (this.data.pauseStage === 'running') return;
+    this.startPause(PAUSE_MIN);
   },
 
   startPause(minutes) {
     this.stopPauseTimer();
-    const total = minutes * 60;
-    const endAt = Date.now() + total * 1000;
-    this.setData({
-      pauseStage: 'countdown',
-      pauseMinutes: minutes,
+    const total = (minutes || PAUSE_MIN) * 60;
+    this.setData(Object.assign({
+      pauseStage: 'running',
+      pauseMinutes: minutes || PAUSE_MIN,
       pauseTotal: total,
       pauseLeft: total,
       pauseClock: this.fmtClock(total),
-      pauseHint: this.fmtLeftHint(total),
-      pauseEndAt: endAt
-    });
+      pauseEndAt: Date.now() + total * 1000
+    }, this.pauseCopy('running')));
     this._pauseTimer = setInterval(() => this.syncPause(), 1000);
-  },
-
-  // 「还剩 8 分 12 秒」：不画进度条，用一句话给出进度感
-  fmtLeftHint(leftSec) {
-    const s = Math.max(0, Math.ceil(leftSec));
-    const mm = Math.floor(s / 60);
-    const ss = s % 60;
-    if (mm <= 0) return `还剩 ${ss} 秒`;
-    return `还剩 ${mm} 分 ${ss} 秒`;
   },
 
   // 按结束时间戳算剩余，天然兼容后台挂起 / 锁屏
@@ -180,9 +198,9 @@ Page({
     const left = Math.max(0, Math.ceil((this.data.pauseEndAt - Date.now()) / 1000));
     if (left <= 0) {
       this.stopPauseTimer();
-      this.setData({ pauseStage: 'ask', pauseLeft: 0, pauseClock: '00:00', pauseHint: '' });
+      this.setData(Object.assign({ pauseStage: 'done', pauseLeft: 0, pauseClock: '00:00' }, this.pauseCopy('done')));
     } else {
-      this.setData({ pauseLeft: left, pauseClock: this.fmtClock(left), pauseHint: this.fmtLeftHint(left) });
+      this.setData({ pauseLeft: left, pauseClock: this.fmtClock(left) });
     }
   },
 
@@ -193,16 +211,16 @@ Page({
     }
   },
 
-  // 提前退出：只关弹层，不留任何记录
+  // 关掉弹层：清定时器，不留任何记录
   closePause() {
     this.stopPauseTimer();
     this.setData({ pauseOpen: false });
   },
 
-  // 倒计时结束后的两个反馈都不评价、不写库，只是关掉
-  pauseFeedback() {
-    this.stopPauseTimer();
-    this.setData({ pauseOpen: false });
+  // 点遮罩也能关，但进行中不关——只留「结束暂停」一个出口，避免误触把等待清掉
+  tapPauseMask() {
+    if (this.data.pauseStage === 'running') return;
+    this.closePause();
   },
 
   noop() {},
