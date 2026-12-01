@@ -51,11 +51,20 @@
   <!-- 结果卡：破戒前的连续天数 → 重新开始，下方给历史最长与本周次数 -->
   <view wx:if="{{result}}" class="result-mask">
     <view class="result-card">
-      <view class="result-days num">{{result.beforeDays}}<text class="result-unit"> 天</text></view>
-      <view class="result-caption">{{result.beforeLabel}}</view>
-      <view class="result-arrow">↓</view>
-      <view class="result-action">{{result.action}}</view>
-      <view class="result-saved">{{result.savedText}}</view>
+      <view class="result-compare">
+        <view class="result-side">
+          <view class="result-days num">{{result.beforeDays}}<text class="result-unit"> 天</text></view>
+          <view class="result-caption">{{result.beforeLabel}}</view>
+        </view>
+        <view class="result-arrow">
+          <view class="result-arrow-line"></view>
+          <view class="result-arrow-head">›</view>
+        </view>
+        <view class="result-side result-side-after">
+          <view class="result-action">{{result.action}}</view>
+          <view class="result-saved">{{result.savedText}}</view>
+        </view>
+      </view>
       <view class="result-divider"></view>
       <view class="result-row"><text>历史最长记录</text><text class="num">{{result.longest}} 天</text></view>
       <view class="result-row"><text>本周记录</text><text class="num {{result.over ? 'result-over' : ''}}">{{result.used}} / {{result.limit}} 次</text></view>

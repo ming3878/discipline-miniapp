@@ -182,7 +182,7 @@ const rcUsed = S.periodCount(rch, rcAfter, rc.date);
 const rcOver = S.isOverLimit(rch, rcAfter, rc.date);
 ok('结果卡破戒前连续天数', d02b.indexOf(`<div class="result-days num">${rcBeforeDays}<span class="result-unit"> 天</span></div>`) > -1, String(rcBeforeDays));
 ok('结果卡顶部说明', d02b.indexOf('<div class="result-caption">上一次连续坚持</div>') > -1);
-ok('结果卡箭头', d02b.indexOf('<div class="result-arrow">↓</div>') > -1);
+ok('结果卡箭头为细线连接符', d02b.indexOf('<div class="result-arrow-line"></div>') > -1 && d02b.indexOf('<div class="result-arrow-head">›</div>') > -1);
 ok('结果卡行动文案', d02b.indexOf('<div class="result-action">重新开始</div>') > -1);
 ok('结果卡已保存说明', d02b.indexOf('<div class="result-saved">本次记录已保存</div>') > -1);
 ok('结果卡分隔线', d02b.indexOf('<div class="result-divider"></div>') > -1);
@@ -198,7 +198,12 @@ ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') >
   && recWxml.indexOf('历史最长记录') > -1
   && recWxml.indexOf('本周记录') > -1
   && recWxml.indexOf('累计坚持') === -1
-  && recWxml.indexOf('>行</view>') > -1);
+  && recWxml.indexOf('>行</view>') > -1
+  && recWxml.indexOf('class="result-compare"') > -1
+  && recWxml.indexOf('class="result-arrow-line"') > -1);
+const recWxss = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxss'), 'utf8');
+ok('结果卡层级：数字大于行动词（原型）', html.indexOf('.result-days{font-size:var(--t-num-2)') > -1 && html.indexOf('.result-action{font-size:var(--t-body)') > -1);
+ok('结果卡层级：数字大于行动词（真机）', /\.result-days\s*\{[^}]*font-size:\s*var\(--t-num-2\)/.test(recWxss) && /\.result-action\s*\{[^}]*font-size:\s*var\(--t-body\)/.test(recWxss));
 const recJs = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.js'), 'utf8');
 const recJson = JSON.parse(fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.json'), 'utf8'));
 ok('真机导航栏=记录一次', recJson.navigationBarTitleText === '记录一次' && recJs.indexOf("title: '记录一次'") > -1);

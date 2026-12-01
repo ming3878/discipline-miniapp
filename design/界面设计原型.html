@@ -137,12 +137,16 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 /* 结果卡：保存成功覆盖整屏。px = 真机 rpx × 318/750，与 record.wxss 一一对应 */
 .result-mask{position:absolute;inset:0;background:rgba(31,42,38,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
 .result-card{width:100%;max-width:263px;background:var(--surface);border-radius:var(--r);padding:20px 17px 15px;text-align:center}
-.result-days{font-size:var(--t-h2);font-weight:700;color:var(--ink);line-height:1.2}
+.result-compare{display:flex;align-items:center;justify-content:space-between}
+.result-side{flex:1 1 0;min-width:0;text-align:left}
+.result-side-after{text-align:right}
+.result-days{font-size:var(--t-num-2);font-weight:700;color:var(--ink);line-height:1.05}
 .result-unit{font-size:var(--t-body);font-weight:600}
-.result-caption{font-size:var(--t-cap);color:var(--sub);margin-top:4px}
-.result-arrow{font-size:var(--t-h);color:var(--sub);line-height:1;margin-top:5px}
-.result-action{font-size:var(--t-h);font-weight:700;color:var(--sage-ink);margin-top:5px;line-height:1.3}
-.result-saved{font-size:var(--t-cap);color:var(--sub);margin-top:4px}
+.result-action{font-size:var(--t-body);font-weight:700;color:var(--sage-ink);line-height:1.3}
+.result-caption,.result-saved{font-size:var(--t-cap);color:var(--sub);margin-top:5px;line-height:1.4}
+.result-arrow{flex:0 0 auto;display:flex;align-items:center;gap:1px;padding:0 3px}
+.result-arrow-line{width:12px;height:1px;background:var(--line)}
+.result-arrow-head{font-size:var(--t-h);color:var(--faint);line-height:1}
 .result-divider{height:1px;background:var(--line);margin:15px 0 12px}
 .result-row{display:flex;align-items:center;justify-content:space-between;font-size:var(--t-body);color:var(--sub);padding:5px 0}
 .result-row .num{color:var(--ink);font-weight:600}
@@ -391,11 +395,20 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
         </div>
         <div class="result-mask">
           <div class="result-card">
-            <div class="result-days num">42<span class="result-unit"> 天</span></div>
-            <div class="result-caption">上一次连续坚持</div>
-            <div class="result-arrow">↓</div>
-            <div class="result-action">重新开始</div>
-            <div class="result-saved">本次记录已保存</div>
+            <div class="result-compare">
+              <div class="result-side">
+                <div class="result-days num">42<span class="result-unit"> 天</span></div>
+                <div class="result-caption">上一次连续坚持</div>
+              </div>
+              <div class="result-arrow">
+                <div class="result-arrow-line"></div>
+                <div class="result-arrow-head">›</div>
+              </div>
+              <div class="result-side result-side-after">
+                <div class="result-action">重新开始</div>
+                <div class="result-saved">本次记录已保存</div>
+              </div>
+            </div>
             <div class="result-divider"></div>
             <div class="result-row"><span>历史最长记录</span><span class="num">52 天</span></div>
             <div class="result-row"><span>本周记录</span><span class="num">1 / 3 次</span></div>
