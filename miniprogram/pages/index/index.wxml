@@ -76,7 +76,7 @@
   <!-- 暂停弹层：倒计时不写库、不算破戒、不计入任何统计。文案随三态切换，结构只有一套 -->
   <view wx:if="{{pauseOpen}}" class="pause-mask" bindtap="tapPauseMask">
     <view class="pause-panel" catchtap="noop">
-      <view class="pause-icon {{pauseStage === 'running' ? 'pi-running' : ''}}">
+      <view class="pause-icon">
         <view class="pause-glyph">
           <view class="pi-crown"></view>
           <view class="pi-stem"></view>
@@ -87,7 +87,7 @@
       <view class="pause-desc">{{pauseDesc}}</view>
       <view class="pause-clock num">{{pauseClock}}</view>
       <view class="pause-label">{{pauseLabel}}</view>
-      <view hover-class="is-pressed" class="pause-primary" bindtap="startPauseTap">{{pausePrimary}}</view>
+      <view hover-class="{{pauseStage === 'running' ? 'none' : 'is-pressed'}}" class="pause-primary {{pauseStage === 'running' ? 'pause-primary-off' : ''}}" bindtap="startPauseTap">{{pausePrimary}}</view>
       <view hover-class="is-pressed" class="pause-secondary" bindtap="closePause">{{pauseSecondary}}</view>
       <view class="pause-note">{{pauseNote}}</view>
     </view>

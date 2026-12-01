@@ -70,7 +70,8 @@ ok('暂停准备态：先看时长再开始，文案不评价（原型）', paus
   && pauseScreen.indexOf('这不是打卡，只是给自己一点缓冲。') > -1
   && pauseScreen.indexOf('class="pause-icon"') > -1 && pauseScreen.indexOf('›') === -1);
 const pauseRun = screen('01c', '01c · 暂停一下', '01d · 暂停一下');
-ok('暂停进行态：图标转靛蓝、按钮变「结束暂停」（原型）', pauseRun.indexOf('pause-panel running') > -1
+ok('暂停进行态：图标不换色、主按钮禁用、出口只剩「结束暂停」（原型）', pauseRun.indexOf('pause-panel running') > -1
+  && pauseRun.indexOf('class="pause-icon"') > -1 && pauseRun.indexOf('pause-primary is-off') > -1
   && pauseRun.indexOf('正在暂停') > -1 && pauseRun.indexOf('暂停中…') > -1
   && pauseRun.indexOf('结束暂停') > -1 && pauseRun.indexOf('class="pause-fill"') === -1);
 const pauseDone = screen('01d', '01d · 暂停一下', '02 · 破戒记录页');

@@ -162,7 +162,8 @@
   text-align: center;
 }
 
-/* 图标：sage-soft 圆角方块里一枚秒表；计时中整块转 indigo，和「今天」的蓝色语义一致 */
+/* 图标：sage-soft 圆角方块里一枚秒表。三态全程同色 —— 状态由文案和倒计时说明，
+   图标换色会让人以为点了别的东西 */
 .pause-icon {
   width: 99rpx; height: 99rpx;
   margin: 0 auto 28rpx;
@@ -212,12 +213,6 @@
   transform-origin: 0 50%;
   transform: rotate(40deg);
 }
-.pi-running { background: var(--indigo-soft); }
-.pi-running .pi-crown,
-.pi-running .pi-stem,
-.pi-running .pi-face::before,
-.pi-running .pi-face::after { background: var(--indigo); }
-.pi-running .pi-face { border-color: var(--indigo); }
 
 .pause-title { font-size: var(--t-h); font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
 .pause-desc { font-size: var(--t-sub); color: var(--sub); margin-top: 12rpx; line-height: 1.7; }
@@ -247,6 +242,11 @@
   color: var(--sub);
   font-size: var(--t-sub);
   padding: 28rpx 38rpx 12rpx;
+}
+/* 倒计时中主按钮作废：不承担点击，灰掉比留个可点的实心块更诚实 */
+.pause-primary-off {
+  background: var(--mist-soft);
+  color: var(--faint);
 }
 .pause-note {
   border-top: 1rpx solid var(--line);

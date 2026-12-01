@@ -364,5 +364,22 @@ ok('暂停相关文案无考核意味', () => {
   }
 });
 
+ok('进行中图标不换色：三态共用 sage-soft + pine', () => {
+  const wxss = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.wxss'), 'utf8');
+  const icon = wxss.slice(wxss.indexOf('.pause-icon {'), wxss.indexOf('.pause-title'));
+  assert.ok(icon.indexOf('indigo') === -1, '图标段不应出现 indigo');
+  assert.ok(icon.indexOf('var(--pine)') > -1, '图标应保持 pine');
+  assert.ok(!/pi-running/.test(wxss), '不应再保留 pi-running 换色类');
+});
+
+ok('进行中主按钮禁用：灰底、不响应按压', () => {
+  const wxml = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.wxml'), 'utf8');
+  const btn = (wxml.match(/<view[^>]*class="pause-primary[^>]*>/) || [''])[0];
+  assert.ok(btn.indexOf('pause-primary-off') > -1, '主按钮应带禁用类');
+  assert.ok(btn.indexOf("'none'") > -1, '禁用时 hover-class 应为 none');
+  const wxss = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.wxss'), 'utf8');
+  assert.ok(/\.pause-primary-off\s*\{[^}]*mist-soft/.test(wxss), '禁用态应为 mist-soft 底');
+});
+
 console.log(`\n新增功能测试：${pass} 通过 / ${fail} 失败`);
 process.exit(fail ? 1 : 0);

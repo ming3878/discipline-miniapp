@@ -186,14 +186,13 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .pi-face{position:absolute;bottom:0;left:0;width:22px;height:22px;border:1.7px solid var(--pine);border-radius:50%;box-sizing:border-box}
 .pi-face::before{content:"";position:absolute;left:50%;bottom:50%;margin-left:-.85px;width:1.7px;height:30%;background:var(--pine);border-radius:1px}
 .pi-face::after{content:"";position:absolute;top:50%;left:50%;margin-top:-.85px;height:1.7px;width:30%;background:var(--pine);border-radius:1px;transform-origin:0 50%;transform:rotate(40deg)}
-.pause-panel.running .pause-icon{background:var(--indigo-soft)}
-.pause-panel.running .pi-crown,.pause-panel.running .pi-stem,.pause-panel.running .pi-face::before,.pause-panel.running .pi-face::after{background:var(--indigo)}
-.pause-panel.running .pi-face{border-color:var(--indigo)}
+/* 图标三态同色：状态靠文案和倒计时交代，换色会像换了功能；running 类只作语义标识 */
 .pause-title{font-size:var(--t-h);font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .pause-desc{font-size:var(--t-sub);color:var(--sub);margin-top:5px;line-height:1.7}
 .pause-clock{font-size:var(--t-num);font-weight:700;color:var(--pine);margin-top:19px;line-height:1.15;letter-spacing:-.035em}
 .pause-label{font-size:var(--t-sub);color:var(--sub);margin-top:4px}
 .pause-primary{background:var(--pine);color:#fff;font-size:var(--t-body);font-weight:600;padding:13px 14px;border-radius:var(--rs);margin-top:20px}
+.pause-primary.is-off{background:var(--mist-soft);color:var(--faint)}
 .pause-secondary{color:var(--sub);font-size:var(--t-sub);padding:12px 16px 5px}
 .pause-note{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:var(--t-cap);color:var(--sub);line-height:1.7}
 
@@ -418,7 +417,7 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
     <!-- ========== 01c · 暂停一下（进行中） ========== -->
     <div class="screen-block">
       <div class="screen-label">01c · 暂停一下（进行中）</div>
-      <div class="screen-desc">图标转靛蓝、按钮变「结束暂停」；点遮罩不关，只留一个出口</div>
+      <div class="screen-desc">图标不换色；主按钮灰掉不可点，出口只剩「结束暂停」</div>
       <div class="phone"><div class="notch"></div><div class="screen">
         <div class="statusbar"><span>9:41</span><span class="icons">●●● <span class="battery"><i></i></span></span></div>
         <div class="body" style="padding-top:2px">
@@ -431,7 +430,7 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
             <div class="pause-desc">先把注意力放回当下，不必马上做决定。</div>
             <div class="pause-clock num">07:18</div>
             <div class="pause-label">正在暂停</div>
-            <div class="pause-primary">暂停中…</div>
+            <div class="pause-primary is-off">暂停中…</div>
             <div class="pause-secondary">结束暂停</div>
             <div class="pause-note">这不是打卡，只是给自己一点缓冲。</div>
           </div>
