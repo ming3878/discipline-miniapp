@@ -50,10 +50,13 @@
 .habit-name { font-size: var(--t-h2); font-weight: 600; }
 .habit-sub { font-size: var(--t-sub); color: var(--sub); margin-top: 6rpx; }
 
-/* 当前已戒（原型 streak-num 34px / unit 12px） */
-.streak-row { display: flex; align-items: baseline; gap: 14rpx; margin: 32rpx 0 6rpx; }
+/* 连续天数：主句保留大数字焦点，对比句作次级正向反馈（原型同结构） */
+.streak-row { margin: 32rpx 0 6rpx; }
+.streak-main { display: flex; align-items: baseline; }
+.streak-lead { font-size: var(--t-body); color: var(--ink); }
 .streak-num { font-size: var(--t-num); font-weight: 700; color: var(--pine); line-height: 1; }
-.streak-unit { font-size: var(--t-sub); color: var(--sub); }
+.streak-unit { font-size: var(--t-body); color: var(--ink); }
+.streak-compare { font-size: var(--t-sub); color: var(--sage-ink); margin-top: 10rpx; line-height: 1.5; }
 
 /* 一周状态条（flex 七等分，避免 grid 在小程序端错位；bar 20px→48rpx） */
 .week { display: flex; margin-top: 28rpx; }

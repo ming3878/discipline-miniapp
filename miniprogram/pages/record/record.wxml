@@ -23,7 +23,7 @@
 
     <!-- B2 次数 -->
     <view class="field">
-      <label>本次破戒次数 <text class="req">*</text></label>
+      <label>发生次数 <text class="req">*</text></label>
       <view class="stepper">
         <view hover-class="is-pressed" class="step-btn {{canMinus ? '' : 'off'}}" bindtap="minusCount">−</view>
         <view class="step-n num">{{count}}</view>
@@ -48,14 +48,17 @@
     <view hover-class="is-pressed" class="save" bindtap="save">{{saving ? '保存中…' : '保存记录'}}</view>
   </view>
 
-  <!-- 结果卡：保存成功后展示本次记录的真实代价，覆盖整屏避免误触 -->
+  <!-- 结果卡：破戒前的连续天数 → 重新开始，下方给历史最长与本周次数 -->
   <view wx:if="{{result}}" class="result-mask">
     <view class="result-card">
-      <view class="result-icon">{{result.icon}}</view>
-      <view class="result-title">已记下 {{result.count}} 次</view>
-      <view class="result-name">{{result.name}}</view>
-      <view wx:if="{{result.cleanText}}" class="result-clean">{{result.cleanText}}</view>
-      <view class="result-quota {{result.over ? 'is-over' : ''}}">{{result.quotaText}}</view>
+      <view class="result-days num">{{result.beforeDays}}<text class="result-unit"> 天</text></view>
+      <view class="result-caption">{{result.beforeLabel}}</view>
+      <view class="result-arrow">↓</view>
+      <view class="result-action">{{result.action}}</view>
+      <view class="result-saved">{{result.savedText}}</view>
+      <view class="result-divider"></view>
+      <view class="result-row"><text>历史最长记录</text><text class="num">{{result.longest}} 天</text></view>
+      <view class="result-row"><text>本周记录</text><text class="num {{result.over ? 'result-over' : ''}}">{{result.used}} / {{result.limit}} 次</text></view>
       <view hover-class="is-pressed" class="result-btn" bindtap="closeResult">行</view>
     </view>
   </view>

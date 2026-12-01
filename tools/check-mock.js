@@ -65,7 +65,15 @@ habits.forEach((h, i) => {
   const card = cards[i] || '';
   const cells = S.weekCells(h, records, T);
   const streak = (card.match(/streak-num num[^>]*>(\d+)</) || [])[1];
-  eq(`${h.name} 连续天数`, streak, String(S.currentCleanDays(h, records, T)));
+  const parts = S.streakParts(h, records, T);
+  eq(`${h.name} 连续天数`, streak, String(parts.days));
+  ok(`${h.name} 连续天数主句`, card.indexOf('<span class="streak-lead">已经坚持了</span>') > -1
+    && card.indexOf(`<span class="streak-num num"${h.name === '戒熬夜' ? ' style="color:var(--clay)"' : ''}>${parts.days}</span><span class="streak-unit">天</span>`) > -1);
+  if (parts.compare) {
+    ok(`${h.name} 对比句`, card.indexOf(`class="streak-compare">${parts.compare}</div>`) > -1, parts.compare);
+  } else {
+    ok(`${h.name} 无对比句（当前未超上次）`, card.indexOf('class="streak-compare"') === -1);
+  }
   const bars = Array.from(card.matchAll(/class="bar (b-[\w-]+)"/g)).map((m) => m[1]);
   eq(`${h.name} 周视图七格`, bars, cells.map(barClass));
   const cnt = card.match(/本周破戒 <b class="([\w- ]+)">(\d+)<\/b> \/ (\d+) 次/);
@@ -159,6 +167,8 @@ const d02 = screen('02', '02 · 破戒记录页', '02b · 破戒结果卡（保�
 ok('目标提示（起始日/周期）', d02.indexOf(`始于 ${a.startDate} · 每周不超过 ${a.limit} 次`) > -1);
 ok('日期默认今天', d02.indexOf(`${T} · 今天`) > -1);
 ok('最早可选 = 起始日', d02.indexOf(`最早可选 ${a.startDate.slice(5)}（戒断起点）`) > -1);
+ok('原型导航栏=记录一次', d02.indexOf('<span class="title">记录一次</span>') > -1);
+ok('原型次数 label=发生次数', d02.indexOf('<label>发生次数 <span class="req">*</span></label>') > -1);
 
 // ---------- 02b 破戒结果卡 ----------
 console.log('--- 02b 破戒结果卡（' + a.name + '）---');
@@ -166,26 +176,33 @@ const d02b = screen('02b', '02b · 破戒结果卡（保存后）', '03 · 戒�
 const rc = mock.resultCard;
 const rch = habits.find((h) => h._id === rc.habitId);
 const rcAfter = records.concat([{ habitId: rc.habitId, date: rc.date, count: rc.count }]);
-const rcBeforeClean = S.currentCleanDays(rch, records, T);
-const rcAfterClean = S.currentCleanDays(rch, rcAfter, T);
-const rcUsed = S.periodCount(rch, rcAfter, T);
-const rcOver = S.isOverLimit(rch, rcAfter, T);
-const periodName = { day: '今日', week: '本周', month: '本月' }[rch.periodType] || '本周期';
-const rcCleanText = rcAfterClean === 0
-  ? `连续 ${rcBeforeClean} 天 → 0 天，从头再计`
-  : `补记后，连续 ${rcBeforeClean} 天 → ${rcAfterClean} 天`;
-const rcQuotaText = rcOver
-  ? `${periodName} ${rcUsed}/${rch.limit} 次 · 已超 ${rcUsed - rch.limit} 次`
-  : `${periodName} ${rcUsed}/${rch.limit} 次 · 还剩 ${rch.limit - rcUsed} 次`;
-ok('结果卡目标图标', d02b.indexOf(`<div class="result-icon">${rch.icon}</div>`) > -1);
-ok('结果卡标题', d02b.indexOf(`<div class="result-title">已记下 ${rc.count} 次</div>`) > -1);
-ok('结果卡目标名', d02b.indexOf(`<div class="result-name">${rch.name}</div>`) > -1);
-ok('结果卡连续天数', d02b.indexOf(`<div class="result-clean">${rcCleanText}</div>`) > -1, rcCleanText);
-ok('结果卡额度', d02b.indexOf(`class="result-quota${rcOver ? ' is-over' : ''}">${rcQuotaText}</div>`) > -1, rcQuotaText);
-ok('结果卡无结语行', d02b.indexOf('result-tip') === -1);
+const rcBeforeDays = S.cleanDaysBefore(rch, records, rc.date);
+const rcLongest = S.longestCleanDays(rch, rcAfter, rc.date);
+const rcUsed = S.periodCount(rch, rcAfter, rc.date);
+const rcOver = S.isOverLimit(rch, rcAfter, rc.date);
+ok('结果卡破戒前连续天数', d02b.indexOf(`<div class="result-days num">${rcBeforeDays}<span class="result-unit"> 天</span></div>`) > -1, String(rcBeforeDays));
+ok('结果卡顶部说明', d02b.indexOf('<div class="result-caption">上一次连续坚持</div>') > -1);
+ok('结果卡箭头', d02b.indexOf('<div class="result-arrow">↓</div>') > -1);
+ok('结果卡行动文案', d02b.indexOf('<div class="result-action">重新开始</div>') > -1);
+ok('结果卡已保存说明', d02b.indexOf('<div class="result-saved">本次记录已保存</div>') > -1);
+ok('结果卡分隔线', d02b.indexOf('<div class="result-divider"></div>') > -1);
+ok('结果卡历史最长记录', d02b.indexOf(`<span>历史最长记录</span><span class="num">${rcLongest} 天</span>`) > -1, String(rcLongest));
+ok('结果卡本周记录', d02b.indexOf(`<span>本周记录</span><span class="num${rcOver ? ' result-over' : ''}">${rcUsed} / ${rch.limit} 次</span>`) > -1, `${rcUsed}/${rch.limit}`);
+ok('结果卡已删累计坚持行', d02b.indexOf('累计坚持') === -1);
+ok('结果卡无旧版结语/图标行', d02b.indexOf('result-tip') === -1 && d02b.indexOf('result-icon') === -1);
 ok('结果卡按钮', d02b.indexOf('>行</div>') > -1);
 const recWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.wxml'), 'utf8');
-ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1 && recWxml.indexOf('已记下') > -1 && recWxml.indexOf('>行</view>') > -1);
+ok('真机存在对应结果卡结构', recWxml.indexOf('class="result-mask"') > -1
+  && recWxml.indexOf('result-days') > -1
+  && recWxml.indexOf('result-divider') > -1
+  && recWxml.indexOf('历史最长记录') > -1
+  && recWxml.indexOf('本周记录') > -1
+  && recWxml.indexOf('累计坚持') === -1
+  && recWxml.indexOf('>行</view>') > -1);
+const recJs = fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.js'), 'utf8');
+const recJson = JSON.parse(fs.readFileSync(path.join(root, 'miniprogram/pages/record/record.json'), 'utf8'));
+ok('真机导航栏=记录一次', recJson.navigationBarTitleText === '记录一次' && recJs.indexOf("title: '记录一次'") > -1);
+ok('真机次数 label=发生次数', recWxml.indexOf('<label>发生次数 <text class="req">*</text></label>') > -1);
 
 // ---------- 03 戒断目标管理页 ----------
 console.log('--- 03 戒断目标管理页 ---');
@@ -204,7 +221,11 @@ const protoCopy = protoCopyStart >= 0 && protoCopyEnd > protoCopyStart
   : '';
 ok('原型界面文案无 C1~C5 编号', !/C[1-5]/.test(protoCopy));
 ok('原型界面文案无「上限次数 X」', protoCopy.indexOf('上限次数 X') === -1);
-const wxmlCopy = ['habits', 'record']
+const idxWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/index/index.wxml'), 'utf8');
+ok('真机首页新文案结构', idxWxml.indexOf('streak-lead') > -1
+  && idxWxml.indexOf('streakCompare') > -1
+  && idxWxml.indexOf('天未破戒') === -1);
+const wxmlCopy = ['habits', 'record', 'index']
   .map((n) => fs.readFileSync(path.join(root, `miniprogram/pages/${n}/${n}.wxml`), 'utf8'))
   .join('\n')
   .replace(/<!--[\s\S]*?-->/g, ''); // 代码注释允许保留需求编号

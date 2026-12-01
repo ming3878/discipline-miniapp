@@ -45,7 +45,7 @@ Page({
         periodLabel: periodMap[habit.periodType] || '每周',
         dateText: this.fmtDate(today)
       });
-      wx.setNavigationBarTitle({ title: '记录破戒' });
+      wx.setNavigationBarTitle({ title: '记录一次' });
     } catch (err) {
       console.error('[记录页] 加载戒断目标失败', err);
       wx.showToast({ title: '加载失败', icon: 'none' });
@@ -109,9 +109,10 @@ Page({
     try {
       const habit = this.data.habit;
       const today = this.data.maxDate;
-      // 保存前快照：用于算「已戒天数」的减少量（补记历史日期时可能不减，不能说谎）
       const beforeRecords = await DB.getCheckinsByHabit(habitId);
-      const beforeClean = S.currentCleanDays(habit, beforeRecords, today);
+      // 按「记录日期」算这次破戒前的连续天数：补记历史时不会错说成今天归零
+      const beforeDays = S.cleanDaysBefore(habit, beforeRecords, date);
+      const reset = date === today;
 
       await DB.addCheckin({ habitId, date, count, note: note.trim() });
 
@@ -121,28 +122,18 @@ Page({
       const used = S.periodCount(habit, afterRecords, today);
       const limit = Number(habit.limit);
       const over = S.isOverLimit(habit, afterRecords, today);
-      const periodNames = { day: '今日', week: '本周', month: '本月' };
-      const periodName = periodNames[habit.periodType] || '本周期';
-
-      let cleanText = '';
-      if (afterClean < beforeClean) {
-        // 补记历史日期只会缩短连续天数，不会归零；「从头再计」仅在真的归零时才成立
-        cleanText = afterClean === 0
-          ? `连续 ${beforeClean} 天 → 0 天，从头再计`
-          : `补记后，连续 ${beforeClean} 天 → ${afterClean} 天`;
-      }
-      const quotaText = over
-        ? `${periodName} ${used}/${limit} 次 · 已超 ${used - limit} 次`
-        : `${periodName} ${used}/${limit} 次 · 还剩 ${limit - used} 次`;
+      const longest = S.longestCleanDays(habit, afterRecords, today);
 
       this.setData({
         saving: false,
         result: {
-          icon: habit.icon,
-          name: habit.name,
-          count,
-          cleanText,
-          quotaText,
+          beforeDays,
+          beforeLabel: reset ? '上一次连续坚持' : '破戒前连续坚持',
+          action: reset ? '重新开始' : '继续坚持',
+          savedText: reset ? '本次记录已保存' : `补记 ${date.slice(5)} · 当前已坚持 ${afterClean} 天`,
+          longest,
+          used,
+          limit,
           over
         }
       });

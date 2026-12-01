@@ -57,6 +57,7 @@ Page({
       const [habits, records] = await Promise.all([DB.getHabits(), DB.getAllCheckins()]);
       const cards = habits.map((h) => {
         const detail = S.habitDetail(h, records, today);
+        const streak = S.streakParts(h, records, today);
         const periodNames = { day: '今日', week: '本周', month: '本月' };
         return {
           id: h._id,
@@ -66,6 +67,8 @@ Page({
           weekCells: S.weekCells(h, records, today),
           overLimit: detail.overLimit,
           cleanDays: detail.cleanDays,
+          streakMain: streak.main,
+          streakCompare: streak.compare,
           periodCount: detail.periodCount,
           limit: Number(h.limit),
           periodName: periodNames[h.periodType] || '本周期'

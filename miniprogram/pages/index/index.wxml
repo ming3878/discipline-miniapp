@@ -40,10 +40,12 @@
         </view>
       </view>
 
-      <!-- 当前已戒天数（视觉焦点） -->
+      <!-- 连续天数：主句 + 可选对比句（仅当确实超过上一次时出现） -->
       <view class="streak-row">
-        <text class="streak-num num">{{item.cleanDays}}</text>
-        <text class="streak-unit">天未破戒</text>
+        <view class="streak-main">
+          <text class="streak-lead">已经坚持了</text><text class="streak-num num">{{item.cleanDays}}</text><text class="streak-unit">天</text>
+        </view>
+        <view wx:if="{{item.streakCompare}}" class="streak-compare">{{item.streakCompare}}</view>
       </view>
 
       <!-- A3 一周五日状态条 -->

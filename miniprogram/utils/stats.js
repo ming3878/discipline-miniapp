@@ -59,6 +59,47 @@ function currentCleanDays(habit, records, today) {
   return Math.max(0, D.diffDays(latest || habit.startDate, todayKey));
 }
 
+// 上一次连续坚持：最近一次破戒与前一次破戒（只有一次则从起始日）之间的自然日差
+// 这是「刚刚结束的那一段连续」，与当前已戒是同一口径的上一轮取值。
+// 从未破戒过返回 null：没有已结束的区间可供对比。
+function previousCleanDays(habit, records, today) {
+  const todayKey = today || D.todayKey();
+  const dates = brokenDates(recordsOf(habit._id, records))
+    .filter((d) => d >= habit.startDate && d <= todayKey);
+  if (!dates.length) return null;
+  const latest = dates[dates.length - 1];
+  const prev = dates.length >= 2 ? dates[dates.length - 2] : habit.startDate;
+  return Math.max(0, D.diffDays(prev, latest));
+}
+
+// 本次破戒前的连续天数：破戒日与前一次破戒（或起始日）之间的自然日差
+// 与 currentCleanDays 的区别是按「记录日期」而非今天算，补记历史时不会错说成今天归零
+function cleanDaysBefore(habit, records, date) {
+  const key = date || D.todayKey();
+  const earlier = recordsOf(habit._id, records)
+    .map((r) => r.date)
+    .filter((d) => d >= habit.startDate && d < key);
+  const prev = earlier.length ? earlier.sort().pop() : habit.startDate;
+  return Math.max(0, D.diffDays(prev, key));
+}
+
+// 首页连续天数文案：仅当当前确实超过上一次时才给出对比，否则只说当前
+// parts 供界面分行渲染，text 供校验器与日志复用，两者同源
+function streakParts(habit, records, today) {
+  const cur = currentCleanDays(habit, records, today);
+  const prev = previousCleanDays(habit, records, today);
+  return {
+    days: cur,
+    main: `已经坚持了${cur}天`,
+    compare: (prev !== null && cur > prev) ? `比上一次多坚持了${cur - prev}天。` : ''
+  };
+}
+
+function streakText(habit, records, today) {
+  const p = streakParts(habit, records, today);
+  return p.compare ? `${p.main}，${p.compare}` : `${p.main}。`;
+}
+
 // 1.3 最长已戒：序列 [C4, 全部破戒日期去重, 今天] 相邻最大自然日差
 function longestCleanDays(habit, records, today) {
   const todayKey = today || D.todayKey();
@@ -235,6 +276,7 @@ function habitDetail(habit, records, today) {
   return {
     startDate: habit.startDate,
     cleanDays: currentCleanDays(habit, records, today),
+    previousDays: previousCleanDays(habit, records, today),
     longestDays: longestCleanDays(habit, records, today),
     total: totalCount(habit, records),
     achieved: achievedCount(habit, records, today),
@@ -250,6 +292,10 @@ module.exports = {
   recordsOf,
   weekCells,
   currentCleanDays,
+  previousCleanDays,
+  cleanDaysBefore,
+  streakText,
+  streakParts,
   longestCleanDays,
   totalCount,
   periodCount,

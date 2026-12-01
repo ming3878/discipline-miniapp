@@ -36,6 +36,21 @@ console.log('  A3 明细:', cells.map(c => c.key.slice(5) + '(' + c.label + '):'
 console.log('--- 单卡 1.1~1.5 ---');
 ok('1.2 当前已戒(最近11-20→11-24)', S.currentCleanDays(habit, recs, T), 4);
 ok('1.3 最长已戒(含C4起点)', S.longestCleanDays(habit, recs, T), 15); // 11-05→11-20 = 15
+console.log('--- 上一次连续坚持 / 首页文案 ---');
+ok('上一次连续(11-05→11-20)', S.previousCleanDays(habit, recs, T), 15);
+ok('当前4天不超上次15天→只报当前', S.streakText(habit, recs, T), '已经坚持了4天。');
+ok('无破戒记录时无可对比', S.previousCleanDays(habit, [], T), null);
+ok('无破戒记录文案', S.streakText(habit, [], T), '已经坚持了23天。');
+const single = [{ habitId: 'h1', date: '2026-11-20', count: 1 }];
+ok('仅一次破戒→从起始日算', S.previousCleanDays(habit, single, T), 19);
+const later = '2026-12-10';
+ok('当前超过上次→给出对比', S.streakText(habit, recs, later), '已经坚持了20天，比上一次多坚持了5天。');
+const future = recs.concat([{ habitId: 'h1', date: '2026-12-20', count: 1 }]);
+ok('晚于今天的破戒不参与', S.previousCleanDays(habit, future, T), 15);
+ok('habitDetail 带上 previousDays', S.habitDetail(habit, recs, T).previousDays, 15);
+ok('破戒前连续(今天11-24)', S.cleanDaysBefore(habit, recs, T), 4);
+ok('补记历史(11-12)按当日算', S.cleanDaysBefore(habit, recs, '2026-11-12'), 7);
+ok('首次破戒前连续=起点到当日', S.cleanDaysBefore(habit, [], '2026-11-05'), 4);
 ok('1.4 合计破戒(同日叠加)', S.totalCount(habit, recs), 4);
 ok('A6 本周破戒(本周11-23起,无记录)', S.periodCount(habit, recs, T), 0);
 ok('1.5 达成次数(周目标)', S.achievedCount(habit, recs, T), 3); // 11-01所在周~11-16所在周 共3个完整周
