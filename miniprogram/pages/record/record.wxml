@@ -58,7 +58,7 @@
         </view>
         <view class="result-arrow">
           <view class="result-arrow-line"></view>
-          <view class="result-arrow-head">›</view>
+          <view class="result-arrow-head"></view>
         </view>
         <view class="result-side result-side-after">
           <view class="result-top"><view class="result-action">{{result.action}}</view></view>
