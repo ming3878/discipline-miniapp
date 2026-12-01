@@ -13,13 +13,13 @@ Page({
     cards: [],
     // 暂停一下：纯本地倒计时，不写库、不进任何统计
     pauseOpen: false,
-    pauseStage: 'countdown',   // countdown / ask
+    pauseStage: 'idle',        // idle（未开始） / countdown / ask
     pauseHabitId: '',
     pauseMinutes: 10,
     pauseTotal: 600,
     pauseLeft: 600,
     pauseClock: '10:00',
-    pauseFill: 100,
+    pauseHint: '',
     pauseEndAt: 0
   },
 
@@ -53,7 +53,13 @@ Page({
     // 跨零点从后台切回时重新取当天日期并刷新
     this.loadData();
     // 后台/锁屏回来按结束时间戳重算，不依赖 setInterval 是否在后台跑过
-    if (this.data.pauseOpen && this.data.pauseStage === 'countdown') this.syncPause();
+    if (this.data.pauseOpen && this.data.pauseStage === 'countdown') {
+      this.syncPause();
+      // onHide 已经把定时器清掉了，回到前台得重新挂上，否则数字停住不再走动
+      if (this.data.pauseStage === 'countdown' && !this._pauseTimer) {
+        this._pauseTimer = setInterval(() => this.syncPause(), 1000);
+      }
+    }
   },
 
   onHide() {
@@ -116,16 +122,27 @@ Page({
     return `${mm < 10 ? '0' : ''}${mm}:${ss < 10 ? '0' : ''}${ss}`;
   },
 
+  // 打开只到「准备」状态：先看清是 10 分钟，按「开始暂停」才真正计时
   openPause() {
     const cards = this.data.cards || [];
     // 默认选中第一个目标；单目标时不再显示选择项
     const defaultId = cards.length ? cards[0].id : '';
+    this.stopPauseTimer();
     this.setData({
       pauseOpen: true,
-      pauseStage: 'countdown',
-      pauseHabitId: this.data.pauseHabitId || defaultId
+      pauseStage: 'idle',
+      pauseHabitId: this.data.pauseHabitId || defaultId,
+      pauseMinutes: 10,
+      pauseTotal: 600,
+      pauseLeft: 600,
+      pauseClock: this.fmtClock(600),
+      pauseHint: '',
+      pauseEndAt: 0
     });
-    this.startPause(10);
+  },
+
+  startPauseTap() {
+    this.startPause(this.data.pauseMinutes || 10);
   },
 
   // 选目标只切换高亮，不重置倒计时（避免误触把已等待的时间清零）
@@ -143,22 +160,29 @@ Page({
       pauseTotal: total,
       pauseLeft: total,
       pauseClock: this.fmtClock(total),
-      pauseFill: 100,
+      pauseHint: this.fmtLeftHint(total),
       pauseEndAt: endAt
     });
     this._pauseTimer = setInterval(() => this.syncPause(), 1000);
   },
 
+  // 「还剩 8 分 12 秒」：不画进度条，用一句话给出进度感
+  fmtLeftHint(leftSec) {
+    const s = Math.max(0, Math.ceil(leftSec));
+    const mm = Math.floor(s / 60);
+    const ss = s % 60;
+    if (mm <= 0) return `还剩 ${ss} 秒`;
+    return `还剩 ${mm} 分 ${ss} 秒`;
+  },
+
   // 按结束时间戳算剩余，天然兼容后台挂起 / 锁屏
   syncPause() {
     const left = Math.max(0, Math.ceil((this.data.pauseEndAt - Date.now()) / 1000));
-    const clock = this.fmtClock(left);
-    const fill = this.data.pauseTotal ? Math.round(left / this.data.pauseTotal * 100) : 0;
     if (left <= 0) {
       this.stopPauseTimer();
-      this.setData({ pauseStage: 'ask', pauseLeft: 0, pauseClock: '00:00', pauseFill: 0 });
+      this.setData({ pauseStage: 'ask', pauseLeft: 0, pauseClock: '00:00', pauseHint: '' });
     } else {
-      this.setData({ pauseLeft: left, pauseClock: clock, pauseFill: fill });
+      this.setData({ pauseLeft: left, pauseClock: this.fmtClock(left), pauseHint: this.fmtLeftHint(left) });
     }
   },
 

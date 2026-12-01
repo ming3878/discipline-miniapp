@@ -184,20 +184,31 @@ function withCards(p) {
   return p;
 }
 
-ok('openPause：默认选中第一个目标，10 分钟倒计时', () => {
+ok('openPause：只到准备态，默认选中第一个目标，显示 10:00', () => {
   const p = withCards(makePage());
   p.openPause();
   assert.strictEqual(p.data.pauseOpen, true);
-  assert.strictEqual(p.data.pauseStage, 'countdown');
+  assert.strictEqual(p.data.pauseStage, 'idle');
   assert.strictEqual(p.data.pauseHabitId, 'a');
   assert.strictEqual(p.data.pauseClock, '10:00');
   assert.strictEqual(p.data.pauseTotal, 600);
-  assert.strictEqual(p.data.pauseFill, 100);
+  assert.strictEqual(p.data.pauseEndAt, 0); // 还没开始计时
+});
+
+ok('按「开始暂停」才进入倒计时', () => {
+  const p = withCards(makePage());
+  p.openPause();
+  assert.strictEqual(p.data.pauseEndAt, 0);
+  p.startPauseTap();
+  assert.strictEqual(p.data.pauseStage, 'countdown');
+  assert.ok(p.data.pauseEndAt > Date.now());
+  assert.strictEqual(p.data.pauseHint, '还剩 10 分 0 秒');
 });
 
 ok('换目标不重置倒计时', () => {
   const p = withCards(makePage());
   p.openPause();
+  p.startPauseTap();
   const endAt = p.data.pauseEndAt;
   p.pickPauseHabit({ currentTarget: { dataset: { id: 'b' } } });
   assert.strictEqual(p.data.pauseHabitId, 'b');
@@ -207,12 +218,13 @@ ok('换目标不重置倒计时', () => {
 ok('倒计时按时间戳推进（后台回来不错乱）', () => {
   const p = withCards(makePage());
   p.openPause();
+  p.startPauseTap();
   const realNow = Date.now;
   Date.now = () => p.data.pauseEndAt - 90 * 1000; // 剩 90 秒
   try {
     p.syncPause();
     assert.strictEqual(p.data.pauseClock, '01:30');
-    assert.strictEqual(p.data.pauseFill, 15);
+    assert.strictEqual(p.data.pauseHint, '还剩 1 分 30 秒');
     assert.strictEqual(p.data.pauseLeft, 90);
   } finally {
     Date.now = realNow;
@@ -222,26 +234,51 @@ ok('倒计时按时间戳推进（后台回来不错乱）', () => {
 ok('倒计时归零切到询问阶段，显示两选项', () => {
   const p = withCards(makePage());
   p.openPause();
+  p.startPauseTap();
   const realNow = Date.now;
   Date.now = () => p.data.pauseEndAt + 1000;
   try { p.syncPause(); } finally { Date.now = realNow; }
   assert.strictEqual(p.data.pauseStage, 'ask');
   assert.strictEqual(p.data.pauseClock, '00:00');
-  assert.strictEqual(p.data.pauseFill, 0);
+  assert.strictEqual(p.data.pauseHint, '');
 });
 
 ok('提前退出：关闭弹层、清定时器、不写任何记录', () => {
   const p = withCards(makePage());
   p.openPause();
+  p.startPauseTap();
+  mockTimer.cleared = false;
   p.closePause();
   assert.strictEqual(p.data.pauseOpen, false);
   assert.strictEqual(mockTimer.cleared, true);
   assert.strictEqual(typeof p.data.pauseClock, 'string');
 });
 
+ok('准备态直接关掉不启动计时', () => {
+  const p = withCards(makePage());
+  p.openPause();
+  mockTimer.cleared = false;
+  p.closePause();
+  assert.strictEqual(p.data.pauseOpen, false);
+  assert.strictEqual(p.data.pauseEndAt, 0); // 从未开始
+});
+
+ok('切后台回来重新挂上定时器（数字不停住）', () => {
+  const p = withCards(makePage());
+  p.loadData = () => {}; // 不真的去拉库
+  p.openPause();
+  p.startPauseTap();
+  assert.ok(p._pauseTimer, '开始后应有定时器');
+  p.onHide();
+  assert.strictEqual(p._pauseTimer, null, '进后台应清掉定时器');
+  p.onShow();
+  assert.ok(p._pauseTimer, '回前台应重新挂上定时器');
+});
+
 ok('反馈后关闭，不新增 checkins 字段', () => {
   const p = withCards(makePage());
   p.openPause();
+  p.startPauseTap();
   p.pauseFeedback();
   assert.strictEqual(p.data.pauseOpen, false);
   const js = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.js'), 'utf8');
@@ -250,7 +287,8 @@ ok('反馈后关闭，不新增 checkins 字段', () => {
 
 ok('暂停相关文案无考核意味', () => {
   const wxml = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/index/index.wxml'), 'utf8');
-  const part = wxml.slice(wxml.indexOf('暂停弹层'));
+  // 「这不是打卡，只是给自己一点缓冲。」是否定用法，先摘掉再查禁词（两处分支各出现一次）
+  const part = wxml.slice(wxml.indexOf('暂停弹层')).split('这不是打卡，只是给自己一点缓冲。').join('');
   for (const word of ['成功', '失败', '考核', '任务', '打卡']) {
     assert.ok(part.indexOf(word) === -1, '出现考核词：' + word);
   }

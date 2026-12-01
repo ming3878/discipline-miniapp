@@ -2,15 +2,15 @@
   <!-- 顶部问候 -->
   <view class="hero">
     <view class="date num">{{dateLabel}}</view>
-    <view class="greet">{{greet}}</view>
-    <!-- 目标数那一行右侧挂暂停入口：不额外占一行高度 -->
-    <view class="hero-foot">
-      <view wx:if="{{total > 0}}" class="hero-sub">{{total}} 个戒断目标正在坚持中</view>
-      <view wx:else class="hero-sub"></view>
+    <!-- 暂停入口与问候语同行，靠右；图标在文案前 -->
+    <view class="hero-row">
+      <view class="greet">{{greet}}</view>
       <view hover-class="is-pressed" class="pause-entry" bindtap="openPause">
-        <view class="pe-dot"></view><text class="pe-title">暂停一下</text>
+        <view class="pe-clock"></view>
+        <text class="pe-title">暂停一下</text>
       </view>
     </view>
+    <view wx:if="{{total > 0}}" class="hero-sub">{{total}} 个戒断目标正在坚持中</view>
   </view>
 
   <!-- 加载中 -->
@@ -76,10 +76,14 @@
   <!-- 暂停弹层：倒计时不写库、不算破戒、不计入任何统计 -->
   <view wx:if="{{pauseOpen}}" class="pause-mask" bindtap="closePause">
     <view class="pause-panel" catchtap="noop">
-      <!-- 倒计时阶段 -->
-      <block wx:if="{{pauseStage === 'countdown'}}">
-        <view class="pause-panel-title">暂停一下</view>
-        <view class="pause-panel-sub">这十分钟不属于破戒，也不需要理由。</view>
+      <!-- 未开始：先看清是多久，按「开始暂停」才真的开始计时 -->
+      <block wx:if="{{pauseStage === 'idle'}}">
+        <view class="pause-badge">
+          <view class="pi-crown"></view>
+          <view class="pi-face"></view>
+        </view>
+        <view class="pause-panel-title">先暂停一下</view>
+        <view class="pause-panel-sub">不用急着做决定，给自己一点时间。</view>
 
         <!-- 目标选择：只有一个目标时不出现 -->
         <view wx:if="{{cards.length > 1}}" class="pause-picks">
@@ -94,16 +98,32 @@
         </view>
 
         <view class="pause-clock num">{{pauseClock}}</view>
-        <view class="pause-track"><view class="pause-fill" style="width:{{pauseFill}}%"></view></view>
-        <view hover-class="is-pressed" class="pause-quit" bindtap="closePause">现在退出</view>
+        <view class="pause-hint">给自己 {{pauseMinutes}} 分钟</view>
+        <view hover-class="is-pressed" class="pause-btn pause-btn-main" bindtap="startPauseTap">开始暂停</view>
+        <view hover-class="is-pressed" class="pause-btn pause-btn-ghost" bindtap="closePause">暂时不用</view>
+        <view class="pause-foot">这不是打卡，只是给自己一点缓冲。</view>
+      </block>
+
+      <!-- 倒计时中 -->
+      <block wx:elif="{{pauseStage === 'countdown'}}">
+        <view class="pause-badge">
+          <view class="pi-crown"></view>
+          <view class="pi-face"></view>
+        </view>
+        <view class="pause-panel-title">先暂停一下</view>
+        <view class="pause-panel-sub">不用急着做决定，给自己一点时间。</view>
+        <view class="pause-clock num">{{pauseClock}}</view>
+        <view class="pause-hint">{{pauseHint}}</view>
+        <view hover-class="is-pressed" class="pause-btn pause-btn-ghost" bindtap="closePause">现在退出</view>
+        <view class="pause-foot">这不是打卡，只是给自己一点缓冲。</view>
       </block>
 
       <!-- 结束后的反馈：只问想法，不评价 -->
       <block wx:else>
         <view class="pause-panel-title">现在还想破戒吗？</view>
         <view class="pause-panel-sub">只是问问，怎么答都不算数。</view>
-        <view hover-class="is-pressed" class="pause-opt pause-opt-main" bindtap="pauseFeedback">不想了，先继续坚持</view>
-        <view hover-class="is-pressed" class="pause-opt" bindtap="pauseFeedback">还是想，但我再考虑一下</view>
+        <view hover-class="is-pressed" class="pause-btn pause-btn-main pause-btn-top" bindtap="pauseFeedback">不想了，先继续坚持</view>
+        <view hover-class="is-pressed" class="pause-btn pause-btn-ghost" bindtap="pauseFeedback">还是想，但我再考虑一下</view>
       </block>
     </view>
   </view>
