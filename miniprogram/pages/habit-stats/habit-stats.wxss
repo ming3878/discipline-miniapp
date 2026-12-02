@@ -148,10 +148,16 @@
   max-width: 70%;
   background: var(--sage);
   border-radius: 8rpx 8rpx 0 0;
-  min-height: 4rpx;
+  /* 0 次也留一条可见的矮柱：2rpx 的细线在手机上等于看不见，整张图会像没数据 */
+  min-height: 8rpx;
+  box-sizing: border-box;
 }
+/* 有周期但没破戒：中性灰矮柱，和「有次数」区分开，不让人把绿柱误读成有过破戒 */
+.trend-bar-zero { background: var(--mist-2); }
 .trend-over { background: var(--clay); }
-.trend-zero { width: 40rpx; max-width: 70%; height: 2rpx; background: var(--mist); }
+/* 进行中的本期：浅绿底 + 绿边，一眼区别于已结算的实心柱 */
+.trend-bar-now { background: var(--sage-soft); border: 2rpx solid var(--sage); }
+.trend-bar-now.trend-over { background: var(--clay-soft); border-color: var(--clay); }
 .trend-axis { display: flex; margin-top: 12rpx; }
 .trend-axis .trend-col { justify-content: flex-start; }
 .trend-label { font-size: var(--t-cap); color: var(--faint); line-height: 1.2; padding: 6rpx 0; }
@@ -166,5 +172,14 @@
   padding-top: 18rpx;
 }
 .trend-detail-range { font-size: var(--t-sub); color: var(--sub); }
+/* 「进行中」小标记：只在选中本期时出现，跟深绿实心柱区分开 */
+.trend-now {
+  margin-left: 10rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: var(--sage-soft);
+  color: var(--sage-ink);
+  font-size: var(--t-cap);
+  font-family: -apple-system, "PingFang SC", sans-serif;
+}
 .trend-detail-count { font-size: var(--t-h2); font-weight: 700; color: var(--ink); }
-.trend-empty { text-align: center; font-size: var(--t-sub); color: var(--sub); padding: 40rpx 0 20rpx; }

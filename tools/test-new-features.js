@@ -38,11 +38,14 @@ const weekRecs = [
   { habitId: 'h', date: '2026-11-24', count: 9 }   // 进行中的当前周，不得计入
 ];
 
-ok('周：只取已结束周期，当前周不计', () => {
+ok('周：已结束周期在前，本期在最后并标 current', () => {
   const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
   assert.deepStrictEqual(t.data.map((d) => d.start),
-    ['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16']);
-  assert.strictEqual(t.data.length, 4);
+    ['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23']);
+  assert.strictEqual(t.data.length, 5);
+  assert.strictEqual(t.data[4].current, true);
+  assert.strictEqual(t.data[4].label, '本周');
+  assert.ok(t.data.slice(0, 4).every((d) => !d.current));
 });
 
 ok('周：同日多条按 count 累加（3 次而非 2 条）', () => {
@@ -58,13 +61,15 @@ ok('周：空周期按 0 展示且标记 zero', () => {
   assert.strictEqual(t.data[2].zero, true);
 });
 
-ok('周：超限标记与峰值归一（limit=2，峰值 3 → 最高柱 100%）', () => {
+ok('周：超限标记与峰值归一（峰值含本期 → 最高柱 100%）', () => {
   const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
   assert.strictEqual(t.data[1].over, true);      // 3 > 2
   assert.strictEqual(t.data[3].over, false);     // 0 <= 2
+  assert.strictEqual(t.data[4].over, true);      // 本周 9 > 2
   assert.strictEqual(t.limit, 2);
-  assert.strictEqual(t.max, 3);                  // 纵轴取实际次数峰值，不再跟着 limit 走
-  assert.strictEqual(t.data[1].heightPct, 100);
+  assert.strictEqual(t.max, 9);                  // 本期次数一起参与峰值归一
+  assert.strictEqual(t.data[4].heightPct, 100);
+  assert.strictEqual(t.data[1].heightPct, 33);
   assert.strictEqual(t.limitPct, undefined);     // 上限虚线已删，不再输出位置
 });
 
@@ -82,11 +87,12 @@ const dayRecs = [
   { habitId: 'h', date: '2026-11-24', count: 5 }   // 今天，进行中
 ];
 
-ok('日：最近已结束自然日，不含今天', () => {
+ok('日：已结束自然日在前，今天在最后', () => {
   const t = S.recentPeriodTrend(dayHabit, dayRecs, T, 7);
   assert.deepStrictEqual(t.data.map((d) => d.start),
-    ['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23']);
-  assert.deepStrictEqual(t.data.map((d) => d.count), [1, 0, 2, 0]);
+    ['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24']);
+  assert.deepStrictEqual(t.data.map((d) => d.count), [1, 0, 2, 0, 5]);
+  assert.strictEqual(t.data[4].current, true);
 });
 
 ok('日：起点当天计入（首周期即使不完整也计）', () => {
@@ -101,10 +107,11 @@ const monthRecs = [
   { habitId: 'h', date: '2026-08-03', count: 4 }
 ];
 
-ok('月：最近已结束自然月，不含当前月', () => {
+ok('月：已结束自然月在前，本月在最后', () => {
   const t = S.recentPeriodTrend(monthHabit, monthRecs, T, 7);
-  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1月', '第2月', '第3月', '第4月', '第5月']);
-  assert.deepStrictEqual(t.data.map((d) => d.count), [1, 0, 4, 0, 0]);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1月', '第2月', '第3月', '第4月', '第5月', '本月']);
+  assert.deepStrictEqual(t.data.map((d) => d.count), [1, 0, 4, 0, 0, 0]);
+  assert.strictEqual(t.data[5].current, true);
 });
 
 ok('改上限后按新 limit 重算（limit 3→5，超限取消）', () => {
@@ -125,34 +132,38 @@ ok('删除记录后图表同步更新（去掉 8 月那条 → 归零）', () =>
 
 ok('无任何记录：全 0、不报错、不出现除零', () => {
   const t = S.recentPeriodTrend(monthHabit, [], T, 7);
-  assert.strictEqual(t.data.length, 5);
+  assert.strictEqual(t.data.length, 6);   // 5 个已结束月 + 本月
   assert.ok(t.data.every((d) => d.zero && d.count === 0));
   assert.strictEqual(t.max, 1);                       // 兜底为 1，避免除以 0
   assert.ok(t.data.every((d) => d.heightPct === 0));  // 全零 → 全是零基线
 });
 
-ok('起点就是今天：无已结束周期，返回空数组', () => {
+ok('起点就是今天：只有本期一根柱，不返回空', () => {
   const h = Object.assign({}, dayHabit, { startDate: T });
   const t = S.recentPeriodTrend(h, [], T, 7);
-  assert.deepStrictEqual(t.data, []);
+  assert.strictEqual(t.data.length, 1);
+  assert.strictEqual(t.data[0].current, true);
+  assert.strictEqual(t.data[0].label, '今天');
 });
 
-ok('最多取 7 个周期', () => {
+ok('最多 7 根：6 个已结束周期 + 本期', () => {
   const h = Object.assign({}, monthHabit, { startDate: '2025-01-10' });
   const t = S.recentPeriodTrend(h, [], T, 7);
   assert.strictEqual(t.data.length, 7);
   assert.strictEqual(t.data[0].label, '第1月');
-  assert.strictEqual(t.data[6].label, '第7月');
+  assert.strictEqual(t.data[5].label, '第6月');
+  assert.strictEqual(t.data[6].label, '本月');
+  assert.strictEqual(t.data[6].current, true);
 });
 
-ok('横轴是周期序号，不是具体日期：周用第N周', () => {
+ok('横轴是周期序号，不是具体日期：周用第N周 + 本周', () => {
   const t = S.recentPeriodTrend(weekHabit, weekRecs, T, 7);
-  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1周', '第2周', '第3周', '第4周']);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1周', '第2周', '第3周', '第4周', '本周']);
 });
 
-ok('横轴序号：日类型用第N天', () => {
+ok('横轴序号：日类型用第N天 + 今天', () => {
   const t = S.recentPeriodTrend(dayHabit, dayRecs, T, 7);
-  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1天', '第2天', '第3天', '第4天']);
+  assert.deepStrictEqual(t.data.map((d) => d.label), ['第1天', '第2天', '第3天', '第4天', '今天']);
 });
 
 ok('详情行时间范围：周显示起止两日', () => {
@@ -179,7 +190,7 @@ ok('pickTrend 只切选中项，不重新拉数据', () => {
   assert.ok(!/DB\.|getCheckins|getHabitById/.test(body), '切换不应触发数据库请求');
 });
 
-ok('默认选中最近一个已结束周期', () => {
+ok('默认选中最后一项（本期），进页面先看本周', () => {
   const js = fs.readFileSync(path.join(__dirname, '..', 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
   assert.ok(js.indexOf('trend.pickIndex = trend.data.length - 1') > -1);
   assert.ok(js.indexOf('trend.pick = trend.data.length ?') > -1);

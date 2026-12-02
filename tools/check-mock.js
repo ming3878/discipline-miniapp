@@ -130,14 +130,14 @@ ok('达成目标', d04.indexOf(`<div class="k">达成目标</div><div class="v n
 const deck = S.recentPeriodTrend(a, records.concat([{
   habitId: mock.resultCard.habitId, date: mock.resultCard.date, count: mock.resultCard.count
 }]), T, 7);
-ok('趋势图标题存在、图例已移除（原型）', d04.indexOf('最近 7 个周期的破戒次数') > -1
+ok('趋势图标题存在、图例已移除（原型）', d04.indexOf(`最近 ${deck.data.length} 个周期的破戒次数`) > -1
   && d04.indexOf('trend-legend') === -1 && d04.indexOf('每周上限') === -1);
-// 横轴改成周期序号（第1周…），压在柱底的次数已删，改为详情行
+// 横轴改成周期序号（第1周…）+ 本期「本周」，压在柱底的次数已删，改为详情行
 const trendLabels = Array.from(d04.matchAll(/class="trend-label num[^"]*">([^<]+)<\/div>/g)).map((m) => m[1]);
-eq('趋势图横轴为周期序号', trendLabels, deck.data.map((d) => d.label));
+eq('趋势图横轴为周期序号 + 本期标签', trendLabels, deck.data.map((d) => d.label));
 const deckPick = deck.data[deck.data.length - 1];
-ok('趋势图详情行展示所选周期的时间（原型）',
-  d04.indexOf(`<span class="trend-detail-range num">${deckPick.range}</span>`) > -1);
+ok('趋势图默认选中本期，详情行带「进行中」（原型）', deckPick.current === true
+  && d04.indexOf(`<span class="trend-detail-range num">${deckPick.range}<span class="trend-now">进行中</span></span>`) > -1);
 const deckDetail = d04.match(/<span class="trend-detail-count num[^"]*">(\d+) 次<\/span>/);
 eq('趋势图详情行次数与所选周期一致', deckDetail ? deckDetail[1] : null, String(deckPick.count));
 ok('趋势图不再把次数压在柱底（原型）', d04.indexOf('trend-num') === -1);
@@ -146,7 +146,11 @@ ok('趋势图已无上限虚线（原型）', d04.indexOf('trend-limit') === -1 
 // 纵轴改为按实际次数峰值：最大值那根柱子撑满绘图区
 ok('趋势图柱高按峰值归一（原型）',
   (d04.match(/style="height:100%"/g) || []).length === deck.data.filter((d) => d.count === deck.max).length);
-ok('空周期用零基线（原型）', (d04.match(/class="trend-zero"/g) || []).length === deck.data.filter((d) => d.zero).length);
+ok('空周期用灰色矮柱（原型）',
+  (d04.match(/class="trend-bar trend-bar-zero"/g) || []).length === deck.data.filter((d) => d.zero).length);
+ok('本期柱用浅色区分且只有一根（原型）',
+  (d04.match(/trend-bar trend-bar-now/g) || []).length === 1
+  && d04.indexOf('class="trend-bar trend-bar-now"') > -1);
 
 const month = T.slice(0, 7);
 ok('月历月份标题', d04.indexOf(`${T.slice(0, 4)} 年 ${Number(T.slice(5, 7))} 月`) > -1);
@@ -325,7 +329,9 @@ ok('暂停按时间戳倒计时、不写库', idxJs.indexOf('pauseEndAt - Date.n
 const dsWxml = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.wxml'), 'utf8');
 const dsJs = fs.readFileSync(path.join(root, 'miniprogram/pages/habit-stats/habit-stats.js'), 'utf8');
 ok('真机单卡页趋势图结构（无上限虚线）', dsWxml.indexOf('trend.data') > -1
-  && dsWxml.indexOf('trend-zero') > -1 && dsWxml.indexOf('trend-limit') === -1);
+  && dsWxml.indexOf('trend-bar-zero') > -1 && dsWxml.indexOf('trend-bar-now') > -1
+  && dsWxml.indexOf('trend-limit') === -1);
+ok('真机趋势图标题按实际周期数，不写死 7', dsWxml.indexOf('最近 {{trend.data.length}} 个周期') > -1);
 // 次数改由详情行承载：点柱子切换，不再压在柱底
 ok('真机趋势图点柱子看详情', dsWxml.indexOf('bindtap="pickTrend"') > -1
   && dsWxml.indexOf('trend-detail-range') > -1 && dsWxml.indexOf('trend.pick') > -1

@@ -206,15 +206,18 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
 .trend-bars{position:absolute;inset:0;display:flex;align-items:stretch}
 .trend-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .trend-bar-wrap{width:100%;flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center}
-.trend-bar{width:17px;max-width:70%;background:var(--sage);border-radius:3px 3px 0 0;min-height:2px}
+.trend-bar{width:17px;max-width:70%;background:var(--sage);border-radius:3px 3px 0 0;min-height:4px;box-sizing:border-box}
+.trend-bar.trend-bar-zero{background:var(--mist-2)}
 .trend-bar.trend-over{background:var(--clay)}
-.trend-zero{width:17px;max-width:70%;height:1px;background:var(--mist)}
+.trend-bar.trend-bar-now{background:var(--sage-soft);border:1px solid var(--sage)}
+.trend-bar.trend-bar-now.trend-over{background:var(--clay-soft);border-color:var(--clay)}
 .trend-axis{display:flex;margin-top:5px}
 .trend-axis .trend-col{justify-content:flex-start}
 .trend-label{font-size:var(--t-cap);color:var(--faint);line-height:1.2;padding:3px 0}
 .trend-label-on{color:var(--pine);font-weight:700}
 .trend-detail{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
 .trend-detail-range{font-size:var(--t-sub);color:var(--sub)}
+.trend-now{margin-left:5px;padding:1px 5px;border-radius:3px;background:var(--sage-soft);color:var(--sage-ink);font-size:var(--t-cap)}
 .trend-detail-count{font-size:var(--t-h2);font-weight:700;color:var(--ink)}
 .trend-detail-count.clay{color:var(--clay-ink)}
 
@@ -638,12 +641,12 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
               <div class="trend-plot">
                 <div class="trend-bars">
                   <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:100%"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar" style="height:50%"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
-                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-zero"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-zero" style="height:0%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-zero" style="height:0%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-zero" style="height:0%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-zero" style="height:0%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-zero" style="height:0%"></div></div></div>
+                  <div class="trend-col"><div class="trend-bar-wrap"><div class="trend-bar trend-bar-now" style="height:100%"></div></div></div>
                 </div>
               </div>
               <div class="trend-axis">
@@ -653,11 +656,11 @@ body{background:#EDEBE4;color:var(--ink);font-family:-apple-system,BlinkMacSyste
                 <div class="trend-col"><div class="trend-label num">第4周</div></div>
                 <div class="trend-col"><div class="trend-label num">第5周</div></div>
                 <div class="trend-col"><div class="trend-label num">第6周</div></div>
-                <div class="trend-col"><div class="trend-label num trend-label-on">第7周</div></div>
+                <div class="trend-col"><div class="trend-label num trend-label-on">本周</div></div>
               </div>
               <div class="trend-detail">
-                <span class="trend-detail-range num">11/16–11/22</span>
-                <span class="trend-detail-count num">0 次</span>
+                <span class="trend-detail-range num">11/23–11/29<span class="trend-now">进行中</span></span>
+                <span class="trend-detail-count num">1 次</span>
               </div>
             </div>
           </div>

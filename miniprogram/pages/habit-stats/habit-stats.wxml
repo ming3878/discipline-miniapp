@@ -39,8 +39,8 @@
   <!-- 达成次数只算已结束周期，不说明会让人以为数字漏更新 -->
   <view class="metrics-note">达成目标只算已结束的周期，本期进行中</view>
 
-  <!-- 近 7 个已结束周期趋势：柱高就是次数，不再画上限虚线；点柱子看具体时间与次数 -->
-  <view class="section-label">最近 7 个周期的破戒次数</view>
+  <!-- 近 7 个周期趋势（含进行中的本期）：柱高就是次数，不再画上限虚线；点柱子看具体时间与次数 -->
+  <view class="section-label">最近 {{trend.data.length}} 个周期的破戒次数</view>
   <view class="trend-card">
     <view class="trend-body">
       <view class="trend-plot">
@@ -53,13 +53,15 @@
             bindtap="pickTrend"
           >
             <view class="trend-bar-wrap">
-              <view wx:if="{{item.zero}}" class="trend-zero"></view>
-              <view wx:else class="trend-bar {{item.over ? 'trend-over' : ''}}" style="height:{{item.heightPct}}%"></view>
+              <view
+                class="trend-bar {{item.zero ? 'trend-bar-zero' : ''}} {{item.over ? 'trend-over' : ''}} {{item.current ? 'trend-bar-now' : ''}}"
+                style="height:{{item.heightPct}}%"
+              ></view>
             </view>
           </view>
         </view>
       </view>
-      <!-- 标签行：与绘图区同为 7 等分，序号对准柱子 -->
+      <!-- 标签行：与绘图区同为 N 等分，序号对准柱子 -->
       <view class="trend-axis">
         <view wx:for="{{trend.data}}" wx:key="start" class="trend-col">
           <view class="trend-label num {{index === trend.pickIndex ? 'trend-label-on' : ''}}">{{item.label}}</view>
@@ -67,11 +69,12 @@
       </view>
       <!-- 详情行：替换掉压在柱底的具体次数，点哪根就显示哪一段 -->
       <view wx:if="{{trend.pick}}" class="trend-detail">
-        <text class="trend-detail-range num">{{trend.pick.range}}</text>
+        <view class="trend-detail-range num">
+          {{trend.pick.range}}<text wx:if="{{trend.pick.current}}" class="trend-now">进行中</text>
+        </view>
         <text class="trend-detail-count num {{trend.pick.over ? 'clay' : ''}}">{{trend.pick.count}} 次</text>
       </view>
     </view>
-    <view wx:if="{{trend.data.length === 0}}" class="trend-empty">还没有已结束的周期</view>
   </view>
 
   <!-- 月历破戒图 -->

@@ -181,31 +181,56 @@ function achievedCount(habit, records, today) {
   return completedPeriods(habit, today).filter(([a, b]) => countInRange(rs, a, b) <= limit).length;
 }
 
-// 最近 n 个已结束周期的破戒次数（单卡趋势图）
-// 直接复用 completedPeriods 的周期边界和 countInRange 的 count 累加口径，
-// 不在页面里另写一套周期算法；进行中周期本来就未被 completedPeriods 纳入。
+// 当前进行中的周期 [start, end]：与 completedPeriods 同一套边界规则
+// 周一律从周一起算，月为整月，日为当天本身
+function currentPeriod(habit, today) {
+  const todayKey = today || D.todayKey();
+  if (habit.periodType === 'day') return [todayKey, todayKey];
+  if (habit.periodType === 'week') {
+    const start = D.weekStart(todayKey);
+    return [start, D.weekEnd(start)];
+  }
+  const month = todayKey.slice(0, 7);
+  return [D.monthFirst(month), D.monthLast(month)];
+}
+
+// 趋势图数据：最近 n 个周期（含进行中的本期，标 current）
+// 周期边界与 count 累加口径全部复用 completedPeriods / countInRange。
+// 含本期是刻意的：只画已结束周期时，新建目标会连续几周没有柱子，图看着像坏的；
+// 本期用浅色柱区分，不参与「达成目标」的计数（那个仍走 achievedCount）。
 function recentPeriodTrend(habit, records, today, n) {
-  const periods = completedPeriods(habit, today).slice(-(n || 7));
+  const size = n || 7;
+  const closed = completedPeriods(habit, today);
+  // 总数固定 size 根：给本期留一位，已结束周期最多占 size-1，手机上不至于挤成线
+  const picked = closed.slice(-(size - 1)).map(([start, end]) => ({ start, end, current: false }));
+  const [curStart, curEnd] = currentPeriod(habit, today);
+  const todayKey = today || D.todayKey();
+  // 起始日晚于今天说明目标还没开始（正常不会出现）；否则本期一律展示，
+  // 哪怕起始日落在本周中间——首周期不完整也计入，和 achievedCount 的口径一致
+  if (habit.startDate <= todayKey) picked.push({ start: curStart, end: curEnd, current: true });
+
   const rs = recordsOf(habit._id, records);
   const limit = Number(habit.limit);
   const type = habit.periodType;
   const unitWord = type === 'month' ? '月' : (type === 'day' ? '天' : '周');
-  const data = periods.map(([start, end], i) => {
-    const count = countInRange(rs, start, end);
-    // 横轴用周期序号而不是起始日期：日期看不出「这是哪一周」，序号才方便对着「最近 7 个」读
-    const label = `第${i + 1}${unitWord}`;
+  const currentWord = type === 'month' ? '本月' : (type === 'day' ? '今天' : '本周');
+  let seq = 0;
+  const data = picked.map((p) => {
+    const count = countInRange(rs, p.start, p.end);
+    // 横轴用周期序号而不是起始日期：日期看不出「这是哪一周」，序号才方便对着「最近 N 个」读
+    const label = p.current ? currentWord : `第${++seq}${unitWord}`;
     // 详情行文案：点击某根柱子时展示该周期的实际起止与次数
     const range = type === 'month'
-      ? D.monthLabel(start)
-      : (start === end ? D.shortDate(start) : `${D.shortDate(start)}–${D.shortDate(end)}`);
-    return { start, end, label, range, count, over: count > limit };
+      ? D.monthLabel(p.start)
+      : (p.start === p.end ? D.shortDate(p.start) : `${D.shortDate(p.start)}–${D.shortDate(p.end)}`);
+    return { start: p.start, end: p.end, label, range, count, over: count > limit, current: p.current };
   });
   // 不画上限线之后，纵轴直接取实际次数的峰值：柱子才能撑满绘图区，高矮一眼可比
   const max = Math.max(1, ...data.map((d) => d.count));
   return {
     data: data.map((d) => Object.assign({}, d, {
-      // 空周期按 0 展示：柱子高度为 0，另用一条细基线表示该周期存在
       heightPct: Math.round(d.count / max * 100),
+      // 空周期按 0 展示：柱高 0，由样式给一个可见的最小高度
       zero: d.count === 0
     })),
     limit,
