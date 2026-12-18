@@ -37,13 +37,15 @@ Page({
     try {
       const today = D.todayKey();
       // 列表只需要 habits 本身；最早破戒日期改为编辑时按需查，不再预先拉全表
-      const habitsRaw = await DB.getHabits();
+      const all = await DB.getHabits(true);
+      const pending = all.filter(h => h.deleting);
+      const habitsRaw = all.filter(h => !h.deleting);
       // WXML 不支持 .slice()，列表展示用的短日期与周期文案在此预处理
       const habits = habitsRaw.map((h) => Object.assign({}, h, {
         startShort: h.startDate ? h.startDate.slice(5) : '',
         periodText: PERIOD_TEXT[h.periodType] || '每周'
       }));
-      this.setData({ loading: false, habits, today });
+      this.setData({ loading: false, habits, pending, today });
     } catch (err) {
       console.error('[戒断目标管理] 加载失败', err);
       this.setData({ loading: false });
@@ -203,10 +205,14 @@ Page({
     const confirmed = await this.confirm(`确定删除「${name}」？该戒断目标的全部破戒记录也会一并删除，且不可恢复。`);
     if (!confirmed) return;
     try {
+      wx.showLoading({ title: '删除中', mask: true });
       await DB.deleteHabit(id);
+      wx.hideLoading();
       wx.showToast({ title: '已删除', icon: 'success' });
       this.loadData();
     } catch (err) {
+      wx.hideLoading();
+      this.loadData();
       console.error('[戒断目标管理] 删除失败', err);
       wx.showToast({ title: '删除失败，请重试', icon: 'none' });
     }

@@ -20,7 +20,7 @@ Page({
     this.setData({ loading: true });
     try {
       const today = D.todayKey();
-      const [habits, records] = await Promise.all([DB.getHabits(), DB.getAllCheckins()]);
+      const [habits, records] = await DB.getDashboard();
       const summary = S.overallSummary(habits, records, today);
       const trend = S.monthlyTrend(records, today, 6);
       const compare = S.habitMonthCompare(habits, records, today.slice(0, 7), today);

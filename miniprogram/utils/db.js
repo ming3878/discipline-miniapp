@@ -23,6 +23,7 @@ function normalizeCount(count) {
 // 多个页面 onShow / 翻月会重复拉同一批数据，用短 TTL 缓存省掉重复请求
 // 本机任何写操作后立即失效；另一台设备的写入靠 TTL 兜底，不会长时间看到旧数据
 const CACHE_TTL = 15000;
+let revision = 0;
 let cacheAll = null; // { data, at }
 const cacheByHabit = {}; // habitId -> { data, at }
 
@@ -31,16 +32,32 @@ function fresh(entry) {
 }
 
 function invalidateCheckins() {
+  revision++;
   cacheAll = null;
   for (const k in cacheByHabit) delete cacheByHabit[k];
 }
 
 // ---------- 戒断目标 habits ----------
 
-async function getHabits() {
-  // 小程序端单次 get() 默认只返回 20 条，显式放宽到 100 避免静默截断
-  const res = await db.collection(HABITS).orderBy('order', 'asc').limit(PAGE).get();
-  return res.data;
+async function getHabits(includePending = false) {
+  const rows = new Map();
+  for (let offset = 0; ; offset += PAGE) {
+    const res = await db.collection(HABITS).orderBy('order', 'asc')
+      .orderBy('_id', 'asc').skip(offset).limit(PAGE).get();
+    for (const h of res.data) {
+      if (includePending || !h.deleting) rows.set(h._id, h);
+    }
+    if (res.data.length < PAGE) return Array.from(rows.values());
+  }
+}
+
+// 删除中的目标及残留记录不参与首页和总览统计。
+async function getDashboard() {
+  const version = revision;
+  const [habits, rows] = await Promise.all([getHabits(), getAllCheckins()]);
+  if (version !== revision) return getDashboard();
+  const ids = new Set(habits.map(h => h._id));
+  return [habits, rows.filter(r => ids.has(r.habitId))];
 }
 
 async function addHabit(data) {
@@ -69,14 +86,22 @@ async function updateHabit(id, data) {
 
 // 删除戒断目标：先分批删掉其全部破戒记录，再删戒断目标本身
 async function deleteHabit(id) {
-  const records = await getCheckinsByHabit(id);
-  for (let i = 0; i < records.length; i += 20) {
-    await Promise.all(
-      records.slice(i, i + 20).map((r) => db.collection(CHECKINS).doc(r._id).remove())
-    );
-  }
-  await db.collection(HABITS).doc(id).remove();
+  // 先持久化删除意图。中断后从剩余记录继续，不依赖缓存或偏移量。
+  await updateHabit(id, { deleting: true });
   invalidateCheckins();
+  try {
+    while (true) {
+      const { data } = await db.collection(CHECKINS).where({ habitId: id }).limit(20).get();
+      if (!data.length) break;
+      const results = await Promise.all(data.map(row => db.collection(CHECKINS).doc(row._id).remove()));
+      if (results.every(res => res.stats && res.stats.removed === 0)) {
+        throw new Error('本批记录未删除，请刷新后重试');
+      }
+    }
+    await db.collection(HABITS).doc(id).remove();
+  } finally {
+    invalidateCheckins();
+  }
 }
 
 async function reorderHabits(orderedIds) {
@@ -93,6 +118,7 @@ async function reorderHabits(orderedIds) {
 // 排序用 date + createdAt 双键：单键排序在同一天有多条记录时页边界不确定，会重复或漏记录
 // skip 分页在翻页期间若有新写入会整体偏移，用 _id 去重兜底（同会话有缓存，窗口极小）
 async function getAllCheckins() {
+  const version = revision;
   if (fresh(cacheAll)) return cacheAll.data;
   const all = [];
   const seen = new Set();
@@ -114,11 +140,13 @@ async function getAllCheckins() {
     if (res.data.length < PAGE) break;
     skip += PAGE;
   }
+  if (version !== revision) return getAllCheckins();
   cacheAll = { data: all, at: Date.now() };
   return all;
 }
 
 async function getCheckinsByHabit(habitId) {
+  const version = revision;
   // 全表缓存已命中时直接派生，不再发请求
   if (fresh(cacheAll)) return cacheAll.data.filter((r) => r.habitId === habitId);
   const hit = cacheByHabit[habitId];
@@ -144,6 +172,7 @@ async function getCheckinsByHabit(habitId) {
     if (res.data.length < PAGE) break;
     skip += PAGE;
   }
+  if (version !== revision) return getCheckinsByHabit(habitId);
   cacheByHabit[habitId] = { data: all, at: Date.now() };
   return all;
 }
@@ -167,18 +196,23 @@ async function getEarliestCheckinDate(habitId) {
 }
 
 // 新增一条破戒记录（同一天可多条，统计时按 date 聚合累加）
-async function addCheckin({ habitId, date, count, note }) {
-  const res = await db.collection(CHECKINS).add({
-    data: {
-      habitId,
-      date,
-      count: normalizeCount(count),
-      note: note || '',
-      createdAt: now()
-    }
-  });
-  invalidateCheckins();
-  return res._id;
+async function addCheckin({ habitId, date, count, note, requestId }) {
+  const data = { habitId, date, count: normalizeCount(count), note: note || '', createdAt: now() };
+  if (requestId) data._id = requestId;
+  const collection = db.collection(CHECKINS);
+  try {
+    const res = await collection.add({ data });
+    return res._id;
+  } catch (err) {
+    // 写入成功但响应丢失时，以本次提交的固定文档 ID 核对结果。
+    if (!requestId) throw err;
+    const existing = await collection.doc(requestId).get().catch(() => null);
+    if (!existing || !existing.data ||
+        !['habitId', 'date', 'count', 'note'].every(k => existing.data[k] === data[k])) throw err;
+    return requestId;
+  } finally {
+    invalidateCheckins();
+  }
 }
 
 async function deleteCheckin(id) {
@@ -188,13 +222,14 @@ async function deleteCheckin(id) {
 
 async function getHabitById(id) {
   const res = await db.collection(HABITS).doc(id).get();
-  return res.data;
+  return res.data && !res.data.deleting ? res.data : null;
 }
 
 module.exports = {
   db,
   MAX_COUNT,
   getHabits,
+  getDashboard,
   addHabit,
   updateHabit,
   deleteHabit,

@@ -178,7 +178,19 @@ function completedPeriods(habit, today) {
 function achievedCount(habit, records, today) {
   const rs = recordsOf(habit._id, records);
   const limit = Number(habit.limit);
-  return completedPeriods(habit, today).filter(([a, b]) => countInRange(rs, a, b) <= limit).length;
+  // 周期按时间递增且互不重叠，每条记录只累计一次。
+  rs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  let index = 0;
+  let achieved = 0;
+  for (const [start, end] of completedPeriods(habit, today)) {
+    let count = 0;
+    while (index < rs.length && rs[index].date <= end) {
+      const row = rs[index++];
+      if (row.date >= start) count += Number(row.count) || 0;
+    }
+    if (count <= limit) achieved++;
+  }
+  return achieved;
 }
 
 // 当前进行中的周期 [start, end]：与 completedPeriods 同一套边界规则
@@ -288,7 +300,7 @@ function longestHabit(habits, records, today) {
   let best = null;
   for (const h of habits) {
     const days = currentCleanDays(h, records, today);
-    if (!best || days > best.days || (days === best.days && h.createdAt < best.createdAt)) {
+    if (!best || days > best.days || (days === best.days && h.createdAt < best.habit.createdAt)) {
       best = { habit: h, days };
     }
   }

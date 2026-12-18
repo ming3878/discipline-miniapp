@@ -2,6 +2,10 @@
   <view wx:if="{{loading}}" class="state-hint">加载中…</view>
 
   <block wx:else>
+    <view wx:for="{{pending}}" wx:key="_id" class="mgmt-item">
+      <view class="info">{{item.name}} · 删除未完成</view>
+      <button size="mini" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="deleteHabit">继续删除</button>
+    </view>
     <!-- 空态 -->
     <view wx:if="{{habits.length === 0}}" class="empty">
       <view class="empty-ic"></view>

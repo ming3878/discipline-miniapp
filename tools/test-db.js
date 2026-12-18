@@ -61,7 +61,8 @@ class Query {
   }
   async add({ data }) {
     this.state.calls.push({ op: 'add', name: this.name });
-    const _id = 'id_' + this.state[this.name].length + '_' + Math.random().toString(36).slice(2, 6);
+    if (data._id && this.state[this.name].some(row => row._id === data._id)) throw Error('duplicate');
+    const _id = data._id || 'id_' + this.state[this.name].length + '_' + Math.random().toString(36).slice(2, 6);
     const row = Object.assign({ _id }, data);
     this.state[this.name].push(row);
     return { _id };
@@ -265,9 +266,74 @@ async function main() {
   eq(state.calls.length, cBefore, '缓存命中时不发请求');
   eq(earliest2, expectDate, '缓存派生结果一致');
 
-  // 无记录时返回空串
+  // 无记录时返回空字符串
   const none = await DB.getEarliestCheckinDate('h_not_exist');
   eq(none, '', '无记录返回空字符串');
+
+  state.habits = Array.from({ length: 125 }, (_, i) => ({ _id: 'h' + i, order: i }));
+  eq((await DB.getHabits()).length, 125, '目标跨页');
+  const input = { habitId: 'h1', count: 1, date: '2026-11-20', requestId: 'retry1' };
+  await DB.addCheckin(input);
+  await DB.addCheckin(input);
+  eq(state.checkins.filter(x => x._id === 'retry1').length, 1, '相同提交只写入一次');
+  // 固定旧快照，直到写入并清缓存后才允许旧请求返回。
+  const originalGet = Query.prototype.get;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  Query.prototype.get = async function() {
+    const snapshot = await originalGet.call(this);
+    await gate;
+    return snapshot;
+  };
+  const read = DB.getAllCheckins();
+  Query.prototype.get = originalGet;
+  await DB.addCheckin({ ...input, requestId: 'retry2' });
+  release();
+  ok((await read).some(x => x._id === 'retry2'), '旧请求晚返回时重新读取最新快照');
+  ok((await DB.getAllCheckins()).some(x => x._id === 'retry2'), '写入后缓存刷新');
+
+  const originalAdd = Query.prototype.add;
+  Query.prototype.add = async function(args) {
+    await originalAdd.call(this, args);
+    throw Error('response lost');
+  };
+  eq(await DB.addCheckin({ ...input, requestId: 'lost' }), 'lost', '写入成功但响应丢失时核实原记录');
+  Query.prototype.add = originalAdd;
+
+  const originalDoc = Query.prototype.doc;
+  let removed = 0;
+  Query.prototype.doc = function(id) {
+    const doc = originalDoc.call(this, id);
+    if (this.name === 'checkins' && ++removed === 2) doc.remove = async () => { throw Error('offline'); };
+    return doc;
+  };
+  await DB.deleteHabit('h1').catch(err => { if (err.message !== 'offline') throw err; });
+  Query.prototype.doc = originalDoc;
+  ok((await DB.getHabits(true)).some(h => h._id === 'h1' && h.deleting), '中断保留删除进度');
+  const [visible, active] = await DB.getDashboard();
+  ok(!visible.some(h => h._id === 'h1') && !active.some(x => x.habitId === 'h1'), '未完成删除排除在统计外');
+  await DB.deleteHabit('h1');
+  ok(!state.checkins.some(x => x.habitId === 'h1') && !state.habits.some(h => h._id === 'h1'), '重试完成清理');
+
+  const S = require('../miniprogram/utils/stats');
+  const D = require('../miniprogram/utils/date');
+  const h = { _id: 'h2', startDate: '2026-11-01', periodType: 'day', limit: 1, createdAt: 2 };
+  eq(S.longestHabit([h, { ...h, createdAt: 1 }], [], '2026-11-02').habit.createdAt, 1, '并列取先创建者');
+  let page;
+  global.Page = p => { page = p; };
+  require('../miniprogram/pages/record/record');
+  page.setData = patch => Object.assign(page.data, patch);
+  page.setData({ habit: h, habitId: h._id, minDate: h.startDate, date: '2026-11-20', maxDate: '2026-11-20' });
+  D.todayKey = () => '2026-11-21';
+  page.onShow();
+  eq(page.data.date, D.todayKey(), '跨天更新默认日期');
+  page.onDateChange({ detail: { value: '2026-11-19' } });
+  D.todayKey = () => '2026-11-22';
+  const n = state.checkins.length;
+  await page.save();
+  await page.save();
+  eq(state.checkins.length, n + 1, '结果页防重复提交');
+  eq(state.checkins[n].date, '2026-11-19', '跨天保留补记日期');
 
   console.log('\n' + (fail === 0 ? 'PASS' : 'FAIL') + ' 共 ' + (pass + fail) + ' 项：' + pass + ' 通过 / ' + fail + ' 失败');
   process.exit(fail === 0 ? 0 : 1);

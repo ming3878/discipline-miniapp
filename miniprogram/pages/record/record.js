@@ -43,7 +43,7 @@ Page({
         minDate: habit.startDate,
         minLabel: habit.startDate.slice(5),
         periodLabel: periodMap[habit.periodType] || '每周',
-        dateText: this.fmtDate(today)
+        dateText: this.fmtDate(this.data.date)
       });
       wx.setNavigationBarTitle({ title: '记录一次' });
     } catch (err) {
@@ -62,7 +62,20 @@ Page({
     return `${key} · ${rel}`;
   },
 
+  onShow() {
+    this.syncDate();
+  },
+
+  syncDate() {
+    const today = D.todayKey();
+    if (this.data.maxDate === today || this.data.result || this.data.saving) return;
+    const date = this.manualDate || this.pendingRequest ? this.data.date : today;
+    this.setData({ maxDate: today, date });
+    this.setData({ dateText: this.fmtDate(date) });
+  },
+
   onDateChange(e) {
+    this.manualDate = true;
     const date = e.detail.value;
     this.setData({ date, dateText: this.fmtDate(date) });
   },
@@ -88,7 +101,8 @@ Page({
   },
 
   async save() {
-    if (this.data.saving) return;
+    if (this.data.saving || this.data.result || this.committed || !this.data.habit) return;
+    this.syncDate();
     const { habitId, date, minDate, maxDate, note } = this.data;
     const count = Number(this.data.count);
     // 校验：次数为 [1, MAX_COUNT] 的整数
@@ -109,15 +123,21 @@ Page({
     try {
       const habit = this.data.habit;
       const today = this.data.maxDate;
-      const beforeRecords = await DB.getCheckinsByHabit(habitId);
+      const input = { habitId, date, count, note: note.trim() };
+      const key = JSON.stringify(input);
+      if (!this.pendingRequest || this.pendingRequest.key !== key) {
+        this.pendingRequest = { key, id: Date.now().toString(36) + Math.random().toString(36).slice(2) };
+      }
+      const requestId = this.pendingRequest.id;
+      const rows = await DB.getCheckinsByHabit(habitId);
+      const beforeRecords = rows.filter(row => row._id !== requestId);
       // 按「记录日期」算这次破戒前的连续天数：补记历史时不会错说成今天归零
       const beforeDays = S.cleanDaysBefore(habit, beforeRecords, date);
       const reset = date === today;
 
-      await DB.addCheckin({ habitId, date, count, note: note.trim() });
-
-      // 保存后重算：addCheckin 已让缓存失效，这里拿到的是真实最新数据
-      const afterRecords = await DB.getCheckinsByHabit(habitId);
+      await DB.addCheckin({ ...input, requestId });
+      this.committed = true;
+      const afterRecords = beforeRecords.concat(input);
       const afterClean = S.currentCleanDays(habit, afterRecords, today);
       const used = S.periodCount(habit, afterRecords, today);
       const limit = Number(habit.limit);
@@ -139,6 +159,12 @@ Page({
         }
       });
     } catch (err) {
+      if (this.committed) {
+        console.error('[记录页] 统计失败', err);
+        wx.showToast({ title: '已保存，统计稍后刷新', icon: 'none' });
+        wx.navigateBack();
+        return;
+      }
       console.error('[记录页] 保存失败', err);
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });
       this.setData({ saving: false });

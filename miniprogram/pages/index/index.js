@@ -87,8 +87,11 @@ Page({
     this.setData({ loading: true });
     try {
       const today = D.todayKey();
-      const [habits, records] = await Promise.all([DB.getHabits(), DB.getAllCheckins()]);
+      const [habits, rows] = await DB.getDashboard();
+      const grouped = new Map(habits.map(h => [h._id, []]));
+      for (const row of rows) grouped.get(row.habitId).push(row);
       const cards = habits.map((h) => {
+        const records = grouped.get(h._id);
         const detail = S.habitDetail(h, records, today);
         const streak = S.streakParts(h, records, today);
         return {

@@ -29,6 +29,11 @@ Page({
         DB.getHabitById(this.data.habitId),
         DB.getCheckinsByHabit(this.data.habitId)
       ]);
+      if (!habit) {
+        this.setData({ allRecords: [], displayRecords: [], totalText: '' });
+        wx.showToast({ title: '目标已移除', icon: 'none' });
+        return;
+      }
       const records = habitCheckins.slice().sort((a, b) => {
         if (a.date !== b.date) return a.date < b.date ? 1 : -1;
         return (b.createdAt || 0) - (a.createdAt || 0);
